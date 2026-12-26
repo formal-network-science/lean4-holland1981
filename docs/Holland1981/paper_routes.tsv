@@ -42,6 +42,7 @@ holland1981:table:1:7	claim	0
 holland1981:table:1:7:complete	claim	0	
 holland1981:table:1:7:limit	claim	0	
 holland1981:table:1:8	claim	0	
+holland1981:density	claim	0	
 holland1981:productivity	claim	0	
 holland1981:productivity-limits	claim	0	
 holland1981:attractiveness	claim	0	
@@ -51,6 +52,7 @@ holland1981:simulation	claim	0
 holland1981:fig:3:margins	claim	0	
 holland1981:fig:3:statistics	claim	0	
 holland1981:fig:3:comparisons	claim	0	
+holland1981:fig:3:near	claim	0	
 holland1981:fig:3:mean	claim	0	
 holland1981:table:2:a	claim	0	
 # Section 3, estimation.
@@ -75,6 +77,7 @@ holland1981:eq:44	equation	0
 holland1981:eq:44:indep	claim	0	
 holland1981:scaling:ties:start	claim	0	
 holland1981:scaling:ties	claim	0	
+holland1981:scaling:ties:three-way	claim	0	
 holland1981:eq:45	equation	0	
 holland1981:eq:28:H2	claim	0	
 holland1981:eq:28:H0	claim	0	
@@ -82,6 +85,7 @@ holland1981:eq:54	equation	0
 holland1981:eq:54:exists	claim	0	
 holland1981:eq:54:tables	claim	1	holland1981:eq:54
 holland1981:eq:54:columns	claim	0	
+holland1981:eq:54:columns-equal	claim	0	
 # Section 3.2, tests.
 holland1981:hypotheses:nested	claim	0	
 holland1981:eq:26:dimension	claim	0	
@@ -91,9 +95,12 @@ holland1981:eq:59	equation	0
 holland1981:table:2:chi-squared	claim	0	
 holland1981:table:2:averages	claim	0	
 holland1981:table:2:bias	claim	0	
+holland1981:table:2:trend	claim	0	
+holland1981:table:2:A-B	claim	0	
 # From Lehmann (1959, p. 134).
 holland1981:umpu:reciprocity	claim	1	
 holland1981:null-conditional	claim	0	
+holland1981:p1-conditional	claim	0	
 holland1981:eq:61:p1	claim	0	
 holland1981:eq:61:linear	claim	0	
 holland1981:umpu:fit	claim	1	
@@ -107,6 +114,7 @@ holland1981:eq:64:max	claim	0
 holland1981:eq:64:chi-squared	claim	0	
 holland1981:eq:64:df	claim	0	
 holland1981:eq:64:df-attained	claim	0	
+holland1981:eq:63:moments	claim	0	
 # Section 4, Sampson's data.
 holland1981:fig:5:margins	claim	0	
 holland1981:table:3	claim	0	
@@ -123,8 +131,10 @@ holland1981:table:4:margins	claim	0
 holland1981:table:5:values	claim	0	
 holland1981:table:6	claim	0	
 holland1981:fig:6:codes	claim	0	
+holland1981:fig:6:most	claim	0	
 holland1981:table:5:unexpected	claim	0	
 holland1981:table:5:blocks	claim	0	
+holland1981:fig:5:block-ties	claim	0	
 holland1981:table:5:exact	claim	0	
 holland1981:eq:65	equation	0	
 holland1981:eq:65:null	claim	0	

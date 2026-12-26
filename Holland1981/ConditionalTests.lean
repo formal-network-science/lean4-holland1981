@@ -162,6 +162,15 @@ theorem p1_eq_of_outDegree_eq {π : Params g} (hπ : π ∈ H₀ g) {x y : AdjMa
 
 /-! ### Section 3.3 -/
 
+/-- **p. 43** (`holland1981:p1-conditional`): under the `p₁` distribution, given `M`, the out-degrees
+and the in-degrees, the adjacency matrices are equally likely. -/
+theorem p1_eq_of_statistics_eq (π : Params g) {x y : AdjMatrix g} (hM : mutuals x = mutuals y)
+    (ho : outDegree x = outDegree y) (hi : inDegree x = inDegree y) : p1 π x = p1 π y := by
+  have he : edges x = edges y := by
+    change ∑ i, outDegree x i = ∑ i, outDegree y i
+    rw [ho]
+  simp only [p1, weight, hM, ho, hi, he]
+
 /-- **p. 43** (`holland1981:eq:61:p1`): the `p₂` distribution contains the `p₁` distribution as the
 special case `δ = 0`. -/
 theorem p2_zero (Z : AdjMatrix g → ℝ) (π : Params g) : p2 Z 0 π = p1 π := by

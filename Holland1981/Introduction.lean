@@ -67,7 +67,7 @@ theorem equation3 (x : AdjMatrix g) : meanDegree x = edges x / g := by
 theorem mean_outDegree (x : AdjMatrix g) : (∑ i, (outDegree x i : ℝ)) / g = meanDegree x := by
   rw [equation3, ← sum_outDegree, Nat.cast_sum]
 
-/-- **p. 35** (`holland1981:symmetric`), footnote 1: for a symmetric relation, `X_ij = X_ji` for all
+/-- **p. 34, footnote 1** (`holland1981:symmetric`): for a symmetric relation, `X_ij = X_ji` for all
 `i`, `j`, every edge is in a mutual pair. -/
 theorem edges_eq_two_mul_mutuals (x : AdjMatrix g) (hx : ∀ i j, x.1 i j = x.1 j i) :
     edges x = 2 * mutuals x := by
