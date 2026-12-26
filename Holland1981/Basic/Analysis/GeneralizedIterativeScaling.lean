@@ -30,8 +30,14 @@ cluster point from the iterates decreases to zero, so the iterates converge to i
 (`exists_tendsto_of_step`).
 
 When `y` is positive, the limit is a positive member of the log-linear family of the start. In
-general, `y` is approximated by positive vectors, and the members of the family that belong to them
-tend to the same limit, by the uniqueness of the limit under the constraints (`exists_tendsto`). -/
+general, `y` is approximated by positive vectors. The members of the family that belong to them tend
+to the same limit along a subsequence, by the uniqueness of the limit under the constraints
+(`exists_tendsto`).
+
+Darroch and Ratcliff bound the decrease of the divergence by a quadratic form, and conclude by the
+uniqueness of the solution that has the form of the family, which every cluster point is. A cluster
+point with zeros need not have this form, so the end of the argument here is the divergence of the
+cluster point itself. -/
 
 @[expose] public section
 
@@ -644,9 +650,9 @@ private theorem steps_mul [NeZero k] (q₀ : ι → ℝ) (n : ℕ) :
 
 /-! ### Convergence for a nonnegative solution -/
 
-/-- The iterates of generalized iterative scaling from a positive start `q₀` converge. The limit `u`
-satisfies the constraints, and it is the limit of positive members `p n` of the log-linear family of
-`q₀`: the vector `log (p n / q₀)` is orthogonal to every `w` that all the constraints annihilate.
+/-- The iterates of whole cycles of generalized iterative scaling, from a positive start `q₀` with a
+total of at most that of `y`, converge. The limit `u` satisfies the constraints, and it is the limit
+of positive members `p n` of the log-linear family of `q₀`: the vector `log (p n / q₀)` is orthogonal to every `w` that all the constraints annihilate.
 When `q₀` satisfies the constraints of the set `m₀`, so do the `p n`. -/
 theorem exists_tendsto (h : IsScheme A d y m₀) {q₀ : ι → ℝ} (hq₀ : ∀ i, 0 < q₀ i)
     (hsum : ∑ i, q₀ i ≤ ∑ i, y i) :

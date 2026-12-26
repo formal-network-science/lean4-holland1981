@@ -83,7 +83,9 @@ theorem normalizer_eq (π : Params g) :
 only if its dyads are independent with the probabilities of Eqs. (22)–(24). -/
 theorem p1_iff_hasDyads [IsProbabilityMeasure P] (hX : Measurable X) (π : Params g) :
     (∀ x, P.real {ω | X ω = x} = p1 π x) ↔ HasDyads X P (tables π) := by
-  simp only [p1_eq_dyadProb]
+  have h : ∀ x, p1 π x = dyadProb (tables π) x := fun x ↦
+    (equation21 (isDyadLaw_tables π) (isPositive_tables π) (isRestricted_tables π) x).2.symm
+  simp only [h]
   exact (hasDyads_iff hX (isDyadLaw_tables π)).symm
 
 /-- The distribution of Eq. (13) determines the probabilities of the dyads. -/
@@ -145,6 +147,17 @@ theorem exists_not_p1 (hg : 3 ≤ g) :
   rw [(h _ _ h01.ne).1, (h _ _ h02.ne).1] at h3
   simp [i₀, i₁, i₂] at h3
 
+/-- With two nodes the distributions of Eq. (14) are not a more general family: each is a `p₁`
+distribution. -/
+theorem exists_p1_eq_two {t : Tables 2} (ht : IsDyadLaw t) (hpos : t.IsPositive) :
+    ∃ π ∈ H₃ 2, p1 π = dyadProb t := by
+  let u := thetaOf t 0 1
+  let v := thetaOf t 1 0
+  refine ⟨⟨rhoOf t 0 1, (u + v) / 2, ![(u - v) / 2, -((u - v) / 2)], 0⟩, by simp [H₃],
+    funext fun x ↦ ((equation21 ht hpos ⟨fun i j hij ↦ ?_, fun i j hij ↦ ?_⟩ x).2).symm⟩
+  · fin_cases i <;> fin_cases j <;> simp_all
+  · fin_cases i <;> fin_cases j <;> simp_all [u, v] <;> ring
+
 /-- **p. 36, after Eq. (8)** (`holland1981:constraint`): the constraint `α_+ = β_+ = 0` excludes no
 distribution. -/
 theorem exists_mem_H₃ (hg : 0 < g) (π : Params g) : ∃ π' ∈ H₃ g, π'.ρ = π.ρ ∧ p1 π' = p1 π := by
@@ -202,8 +215,7 @@ theorem p1_injOn (hg : 3 ≤ g) : Set.InjOn p1 (H₃ g) := by
   · exact ((isRestricted_tables π).rho _ _ h01).symm.trans (h2.rho _ _ h01)
   · linarith [hθ _ _ h01.ne, hα i₀, hβ i₁]
 
-/-- With two nodes the constraint `α_+ = β_+ = 0` does not identify the parameters: only
-`α_1 - β_1` is determined. -/
+/-- With two nodes the constraint `α_+ = β_+ = 0` does not identify the parameters. -/
 theorem not_injOn_p1_two : ¬ Set.InjOn p1 (H₃ 2) := by
   intro h
   have h1 : (⟨0, 0, ![1, -1], ![1, -1]⟩ : Params 2) = ⟨0, 0, 0, 0⟩ := by

@@ -3,13 +3,11 @@ module
 public import Holland1981.Dyads
 public import Holland1981.IterativeScaling.Halves
 
-/-! # The cells of the dyads and the steps of Section 3.1
+/-! # The cells of the dyads
 
 The arrays `m_ij`, `a_ij` and `n_ij` as a function on cells: one cell for each kind of dyad and each
 ordered pair of distinct nodes, where the entries `m_ij` and `n_ij`, which appear twice, count one
-half. The total of the cells is then the number of dyads. The row, column, mutual and normalizing
-steps are steps of generalized iterative scaling on the cells, for the array of the observed
-dyads. -/
+half. The total of the cells is then the number of dyads. -/
 
 @[expose] public section
 

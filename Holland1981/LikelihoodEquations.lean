@@ -249,8 +249,8 @@ theorem isMLE_H₀_iff (x : AdjMatrix g) (π : Params g) :
         simpa using h ⟨0, θ, α, 0⟩ (by simp [H₀, H₃, hα])) i
   · simp only [← hO, hζ.2.1, hζ.2.2, zero_mul, sub_self, mul_zero, sum_const_zero, add_zero]
 
-/-- **p. 39** (`holland1981:mle-unique`): the likelihood equations have at most one solution, for
-digraphs with at least three nodes. -/
+/-- **p. 39** (`holland1981:mle-unique`): the maximum likelihood estimate is unique, for digraphs
+with at least three nodes. By `isMLE_iff`, so is the solution of the likelihood equations. -/
 theorem isMLE_unique (hg : 3 ≤ g) {x : AdjMatrix g} {π π' : Params g} (h : IsMLE (H₃ g) x π)
     (h' : IsMLE (H₃ g) x π') : π = π' := by
   refine p1_injOn hg h.1 h'.1 ?_
@@ -309,14 +309,19 @@ theorem p1_lt_of_inDegree_eq_zero (hg : 2 ≤ g) {x : AdjMatrix g} {j : Fin g} (
       (mul_lt_mul_of_pos_right hst (Nat.cast_pos.2 hz))) (Real.exp_pos _)
 
 /-- **p. 39** (`holland1981:beta-minus-infinity:no-mle`): if `X_{+j} = 0`, no finite value of the
-parameters maximizes the likelihood: `β̂_j = -∞`. -/
+parameters maximizes the likelihood: `β̂_j = -∞`. No finite value satisfies Eq. (30), in which the
+left side is zero and the right side is positive. -/
 theorem not_isMLE_of_inDegree_eq_zero (hg : 2 ≤ g) {x : AdjMatrix g} {j : Fin g}
     (hj : inDegree x j = 0) (π : Params g) : ¬ IsMLE (H₃ g) x π := by
   intro h
-  obtain ⟨π', hπ', -, hp⟩ := exists_mem_H₃ (by omega)
-    { π with β := Function.update π.β j (π.β j - 1) }
-  have h1 := p1_lt_of_inDegree_eq_zero hg hj π (sub_one_lt (π.β j))
-  simp only [Function.update_eq_self] at h1
-  exact (h.2 π' hπ').not_gt (hp ▸ h1)
+  -- by Eq. (30) the probabilities of the ties to `j` add up to zero, but they are positive
+  have h1 := ((isMLE_iff x π).1 h).2.2.2 j
+  rw [hj, Nat.cast_zero, expect_inDegree] at h1
+  have : Nontrivial (Fin g) := Fin.nontrivial_iff_two_le.2 hg
+  obtain ⟨i, hi⟩ := exists_ne j
+  have h2 := isDyadLaw_tables π
+  have h3 := isPositive_tables π i j hi
+  exact h1.not_lt (sum_pos' (fun i _ ↦ add_nonneg (h2.nonneg i j).1 (h2.nonneg i j).2.1)
+    ⟨i, mem_univ i, add_pos h3.1 h3.2.1⟩)
 
 end Holland1981

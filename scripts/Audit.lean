@@ -8,7 +8,8 @@ public meta import Lean.DocString
 -- module of the libraries this repository requires, but no Challenge, which holds a copy of the
 -- paper's definitions under the library's names. Generate the lines of this repository with
 --   { find Holland1981 -name '*.lean'; cd palomar && find . -name Solution.lean; } |
---     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all NetworkScience
+--     sed 's#^\./##; s/\.lean$//; s#/#.#g; s/^/import all /' | sort
+import all NetworkScience
 import all NetworkScience.ForMathlib.Algebra.BigOperators.FinPairs
 import all NetworkScience.ForMathlib.Algebra.BigOperators.Sym2
 import all NetworkScience.ForMathlib.Combinatorics.ClassCount
@@ -23,6 +24,8 @@ import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciStatistics
 import all Holland1981.Basic.Analysis.GeneralizedIterativeScaling
+import all Holland1981.Basic.Probability.ChiSquared
+import all Holland1981.Basic.Probability.ChiSquaredOne
 import all Holland1981.Basic.Probability.ExponentialFamily
 import all Holland1981.Bivariate
 import all Holland1981.Bivariate.Artifact
@@ -36,10 +39,20 @@ import all Holland1981.External.Lehmann1959.UnbiasedTests
 import all Holland1981.Hypotheses
 import all Holland1981.Introduction
 import all Holland1981.IterativeScaling
+import all Holland1981.IterativeScaling.Cells
+import all Holland1981.IterativeScaling.Halves
+import all Holland1981.IterativeScaling.Likelihood
+import all Holland1981.IterativeScaling.Limits
+import all Holland1981.IterativeScaling.Steps
+import all Holland1981.IterativeScaling.Ties
 import all Holland1981.LikelihoodEquations
 import all Holland1981.NullModel
 import all Holland1981.P1
 import all Holland1981.Sampson
+import all Holland1981.Sampson.Boundary
+import all Holland1981.Sampson.Certificate
+import all Holland1981.Sampson.Fit
+import all Holland1981.Sampson.Logarithms
 import all Holland1981.Simulation
 import all Holland1981.Solution
 import all Holland1981.SpecialCases
@@ -131,6 +144,7 @@ meta def paperResults : List (String × Name) :=
    ("table:1:7:complete", ``Holland1981.table1_symmetric_complete),
    ("table:1:7:limit", ``Holland1981.table1_symmetric_limit),
    ("table:1:8", ``Holland1981.table1_asymmetric),
+   ("density", ``Holland1981.expect_edges_strictMono),
    ("productivity", ``Holland1981.expect_outDegree_rows),
    ("productivity-limits", ``Holland1981.outDegree_rows_limits),
    ("attractiveness", ``Holland1981.expect_inDegree_columns),
@@ -139,6 +153,7 @@ meta def paperResults : List (String × Name) :=
    ("fig:3:margins", ``Holland1981.figure3_margins),
    ("fig:3:statistics", ``Holland1981.figure3_statistics),
    ("fig:3:comparisons", ``Holland1981.figure3_comparisons),
+   ("fig:3:near", ``Holland1981.figure3_near),
    ("fig:3:mean", ``Holland1981.figure3_expect_meanDegree),
    ("table:2:a", ``Holland1981.table2_expect_meanDegree),
    ("eq:27", ``Holland1981.equation27),
@@ -163,10 +178,12 @@ meta def paperResults : List (String × Name) :=
    ("eq:44:indep", ``Holland1981.p1_eq_prod_of_rho_eq_zero),
    ("scaling:ties:start", ``Holland1981.tiesOf_tables_zero),
    ("scaling:ties", ``Holland1981.tieCycle_tendsto),
+   ("scaling:ties:three-way", ``Holland1981.tieCycle_eq_proportionalFitting),
    ("eq:54", ``Holland1981.equation54),
    ("eq:54:exists", ``Holland1981.exists_isMLE_H₀_iff),
    ("eq:54:tables", ``Holland1981.tables_of_isMLE_H₀),
    ("eq:54:columns", ``Holland1981.isMLE_columns_iff),
+   ("eq:54:columns-equal", ``Holland1981.beta_eq_of_inDegree_eq),
    ("eq:65:null", ``Holland1981.mutuals_add_asymmetrics_add_nulls),
    ("eq:65", ``Holland1981.equation65),
    ("eq:66", ``Holland1981.equation66),
@@ -178,8 +195,11 @@ meta def paperResults : List (String × Name) :=
    ("table:2:chi-squared", ``Holland1981.chiSquared_one),
    ("table:2:averages", ``Holland1981.table2_averages),
    ("table:2:bias", ``Holland1981.table2_bias),
+   ("table:2:trend", ``Holland1981.table2_trend),
+   ("table:2:A-B", ``Holland1981.table2_A_B),
    ("umpu:reciprocity", ``Holland1981.isUMPUnbiasedTest_mutuals),
    ("null-conditional", ``Holland1981.p1_eq_of_outDegree_eq),
+   ("p1-conditional", ``Holland1981.p1_eq_of_statistics_eq),
    ("eq:61:p1", ``Holland1981.p2_zero),
    ("eq:61:linear", ``Holland1981.range_p2_eq),
    ("umpu:fit", ``Holland1981.isUMPUnbiasedTest_p2),
@@ -190,6 +210,7 @@ meta def paperResults : List (String × Name) :=
    ("intransitivity", ``Holland1981.sum_intransitivityWeights_mul),
    ("eq:64:max", ``Holland1981.exists_tau_sq_eq_tauSqMax),
    ("eq:64:chi-squared", ``Holland1981.map_tauSqMax_multivariateGaussian),
+   ("eq:63:moments", ``Holland1981.weighted_census_moments),
    ("eq:64:df", ``Holland1981.rank_censusCovariance_le),
    ("eq:64:df-attained", ``Holland1981.exists_rank_censusCovariance_eq),
    ("fig:5:margins", ``Holland1981.sampson_margins),
@@ -207,7 +228,9 @@ meta def paperResults : List (String × Name) :=
    ("table:5:values", ``Holland1981.table5_eq),
    ("table:6", ``Holland1981.table6),
    ("fig:6:codes", ``Holland1981.figure6_codes),
+   ("fig:6:most", ``Holland1981.most_ties_unexpected),
    ("table:5:unexpected", ``Holland1981.table5_unexpected),
+   ("fig:5:block-ties", ``Holland1981.sampson_block_ties),
    ("table:5:blocks", ``Holland1981.unexpectedTies_blocks),
    ("table:5:exact", ``Holland1981.residuals_sampson),
    ("eq:66:sampson", ``Holland1981.equation66_sampson),

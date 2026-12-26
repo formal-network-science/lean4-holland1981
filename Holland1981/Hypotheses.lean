@@ -62,11 +62,13 @@ theorem finrank_H₃ (hg : 1 ≤ g) : ∃ V : Submodule ℝ (ParamSpace g),
   omega
 
 /-- **p. 41** (`holland1981:hypotheses:nuisance`): under `H₁` there are `2g - 1` parameters, so that
-the test of `H₁` against `H₃` has one degree of freedom. -/
-theorem finrank_H₁ (hg : 1 ≤ g) : ∃ V : Submodule ℝ (ParamSpace g),
-    (∀ π : Params g, (π.ρ, π.θ, π.α, π.β) ∈ V ↔ π ∈ H₁ g) ∧ Module.finrank ℝ V = 2 * g - 1 := by
-  refine ⟨Submodule.prod ⊥ (Submodule.prod ⊤ ((zeroSum g).prod (zeroSum g))),
-    fun π ↦ by simp [Submodule.mem_prod, mem_zeroSum, H₁, H₃, and_comm], ?_⟩
+the test of `H₁` against `H₃` has one degree of freedom, the difference from the `2g` parameters of
+`H₃`. -/
+theorem finrank_H₁ (hg : 1 ≤ g) : (∃ V : Submodule ℝ (ParamSpace g),
+    (∀ π : Params g, (π.ρ, π.θ, π.α, π.β) ∈ V ↔ π ∈ H₁ g) ∧ Module.finrank ℝ V = 2 * g - 1) ∧
+      2 * g - (2 * g - 1) = 1 := by
+  refine ⟨⟨Submodule.prod ⊥ (Submodule.prod ⊤ ((zeroSum g).prod (zeroSum g))),
+    fun π ↦ by simp [Submodule.mem_prod, mem_zeroSum, H₁, H₃, and_comm], ?_⟩, by omega⟩
   have := finrank_zeroSum hg
   simp only [finrank_submodule_prod, finrank_top, finrank_bot, Module.finrank_self]
   omega

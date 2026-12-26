@@ -114,7 +114,7 @@ theorem expectEntryCovariance_pos {ρ₁ ρ₂ θ₁ θ₂ : ℝ} {β : Fin g �
 
 /-- **p. 48** (`holland1981:artifact:wide`): with arbitrary productivity parameters, the apparent
 correlation of `X` and `Y` is positive when the common attractiveness parameters vary widely: for
-`β_j = t b_j`, with positive and negative `b_j`, once `t` is large. -/
+`β_j = t b_j`, with nonzero `b_j`, some positive and some negative, once `t` is large. -/
 theorem eventually_expectEntryCovariance_pos (ρ₁ ρ₂ θ₁ θ₂ : ℝ) (α₁ α₂ : Fin g → ℝ) {b : Fin g → ℝ}
     (hb : ∀ j, b j ≠ 0) (hpos : ∃ j, 0 < b j) (hneg : ∃ j, b j < 0) :
     ∀ᶠ t : ℝ in atTop, 0 < expectEntryCovariance ⟨ρ₁, θ₁, α₁, t • b⟩ ⟨ρ₂, θ₂, α₂, t • b⟩ := by
@@ -470,8 +470,9 @@ theorem bivariateP1_of_dyads [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilit
     exact mul_pos (hc i j hij) (Real.exp_pos _)
   exact equation79 hX hY h hpos (isRestrictedBy_dyadParams π hc hq) x y
 
-/-- Every parameter vector of the bivariate `p₁` distribution arises from independent dyads with the
-restrictions of Eqs. (74)–(78) (`holland1981:eq:79:exists`). -/
+/-- For every parameter vector of the bivariate `p₁` distribution there are positive probabilities
+of the dyads, with sum 1, that satisfy the restrictions of Eqs. (74)–(78)
+(`holland1981:eq:79:exists`). -/
 theorem exists_isRestrictedBy (π : BivariateParams g) : ∃ q : BivariateTables g,
     (∀ i j, i < j → (∀ t u v w, 0 < q i j t u v w) ∧ ∑ t, ∑ u, ∑ v, ∑ w, q i j t u v w = 1) ∧
       IsRestrictedBy (dyadParams q) π := by

@@ -2,7 +2,7 @@ module
 
 public import Holland1981.Dyads
 
-/-! # Section 1: directed graphs and their adjacency matrices
+/-! # Section 1 and Eqs. (1)–(5): directed graphs and their adjacency matrices
 
 The example of Figures 1 and 2, and the degrees as numbers of nodes. -/
 

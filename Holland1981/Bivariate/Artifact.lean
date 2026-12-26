@@ -9,9 +9,10 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-! # The probabilities of the ties and the artifactual correlation
 
 The probabilities `P(X_ij = 1)` in the `p₁` distribution, and what makes two independent digraphs
-with the same attractiveness parameters look correlated (p. 48): the two probabilities of a tie from
-`i` to `j` increase together with `β_j`. For sums over the pairs of nodes this is an inequality of
-the type of Chebyshev's sum inequality, which follows from the FKG inequality. -/
+with the same attractiveness parameters look correlated (p. 48): in both, the expected number of ties
+between two nodes increases with the attractiveness of each, and the tie to the more attractive one
+is the more probable. For sums over the pairs of nodes this gives an inequality of the type of
+Chebyshev's sum inequality, which follows from the FKG inequality. -/
 
 @[expose] public section
 

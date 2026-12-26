@@ -338,8 +338,8 @@ private lemma sq_dotProduct_mulVec_le {S : Matrix ι ι ℝ} (hS : S.PosSemidef)
   rw [discrim] at this
   linarith
 
-/-- **Eq. (64)** (`holland1981:eq:64:max`), p. 44: the maximum is attained, when `T - μ` is in the
-range of the covariance matrix `Σ`, as it is almost surely. -/
+/-- **Eq. (64)** (`holland1981:eq:64:max`), p. 44: the maximum is attained, for `T - μ` in the range
+of the covariance matrix `Σ`. -/
 theorem exists_tau_sq_eq_tauSqMax {S : Matrix ι ι ℝ} (hS : S.PosSemidef) (μ v : ι → ℝ) :
     ∃ w, tau μ S (μ + S *ᵥ v) w ^ 2 = tauSqMax μ S (μ + S *ᵥ v) ∧
       ∀ w', tau μ S (μ + S *ᵥ v) w' ^ 2 ≤ tau μ S (μ + S *ᵥ v) w ^ 2 := by

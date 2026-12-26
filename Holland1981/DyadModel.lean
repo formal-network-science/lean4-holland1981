@@ -292,10 +292,24 @@ theorem rhoOf_pos_iff [IsProbabilityMeasure P] (hX : Measurable X) (h : HasDyads
       (cond P {ω | (X ω).1 j i = true}).real {ω | (X ω).1 i j = true} := by
   obtain ⟨hm, ha, hn⟩ := hpos i j hij
   obtain ⟨-, ha', -⟩ := hpos j i hij.symm
-  simp only [cond_entry hX h ht hij, Tables.cell]
-  rw [rhoOf, Real.log_pos_iff (by positivity), one_lt_div (by positivity),
-    div_lt_div_iff₀ (by positivity) (by positivity)]
-  constructor <;> intro h <;> nlinarith
+  -- the conditional probabilities of `X_ij = 1` and `X_ij = 0` are positive and add up to 1
+  have hcell : ∀ k l, 0 < t.cell i j k l := by
+    rintro (_ | _) (_ | _)
+    exacts [hn, ha', ha, hm]
+  have hprob : ∀ k l, 0 < (cond P {ω | (X ω).1 j i = l}).real {ω | (X ω).1 i j = k} := by
+    intro k l
+    rw [cond_entry hX h ht hij]
+    exact div_pos (hcell k l) (add_pos (hcell true l) (hcell false l))
+  have hadd : ∀ l, (cond P {ω | (X ω).1 j i = l}).real {ω | (X ω).1 i j = false} =
+      1 - (cond P {ω | (X ω).1 j i = l}).real {ω | (X ω).1 i j = true} := by
+    intro l
+    rw [cond_entry hX h ht hij, cond_entry hX h ht hij, eq_sub_iff_add_eq, ← add_div, add_comm]
+    exact div_self (add_pos (hcell true l) (hcell false l)).ne'
+  have h0 := hprob false true
+  have h1 := hprob false false
+  rw [← Real.one_lt_exp_iff, equation17 hX h ht hpos hij,
+    one_lt_div (div_pos (hprob true false) h1), div_lt_div_iff₀ h1 h0, hadd, hadd]
+  constructor <;> intro h <;> linarith
 
 /-- **Eq. (18)** (`holland1981:eq:18`), p. 36: `exp θ_ij` is the odds of `X_ij = 1` given
 `X_ji = 0`. -/

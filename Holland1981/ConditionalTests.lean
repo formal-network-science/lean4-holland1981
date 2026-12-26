@@ -123,7 +123,8 @@ private theorem p1_congr {π π' : Params g} (h : weight π = weight π') : p1 �
 
 /-- **p. 41** (`holland1981:umpu:reciprocity`): the uniformly most powerful unbiased test of `H₀`
 against `H₂` is based on the conditional distribution of `M` given `{X_{i+}}` under `H₀`, in which
-the digraphs with the same out-degrees are equally likely. -/
+the digraphs with the same out-degrees are equally likely. There is a two-sided conditional test of
+size `a`, and every such test is uniformly most powerful unbiased against `ρ ≠ 0`. -/
 theorem isUMPUnbiasedTest_mutuals {a : ℝ} (ha : a ∈ Set.Ioo 0 1) :
     (∃ φ, IsConditionalTest (fun x : AdjMatrix g ↦ (mutuals x : ℝ)) outDegree a φ) ∧
       ∀ φ, IsConditionalTest (fun x : AdjMatrix g ↦ (mutuals x : ℝ)) outDegree a φ →
@@ -203,7 +204,8 @@ theorem range_p2_eq (c : ℝ) (u v : Fin g → ℝ) :
 
 /-- **p. 43** (`holland1981:umpu:fit`): whatever the statistic `Z(x)`, the uniformly most powerful
 unbiased test of `δ = 0` against `δ ≠ 0` is based on the conditional distribution of `Z(x)` given
-`M`, `{X_{i+}}` and `{X_{+j}}`, under the uniform distribution over `G`. -/
+`M`, `{X_{i+}}` and `{X_{+j}}`, under the uniform distribution over `G`. There is a two-sided
+conditional test of size `a`, and every such test is uniformly most powerful unbiased. -/
 theorem isUMPUnbiasedTest_p2 (Z : AdjMatrix g → ℝ) {a : ℝ} (ha : a ∈ Set.Ioo 0 1) :
     (∃ φ, IsConditionalTest Z (fun x ↦ (mutuals x, outDegree x, inDegree x)) a φ) ∧
       ∀ φ, IsConditionalTest Z (fun x ↦ (mutuals x, outDegree x, inDegree x)) a φ →

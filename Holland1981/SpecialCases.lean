@@ -5,8 +5,9 @@ import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-! # Section 2.1: interpretation of the parameters, and Table 1
 
-The distributions on `G` that result from setting some of the parameters of `p₁` to zero, or from
-letting `ρ` tend to infinity. -/
+The distributions on `G` that result from setting some of the parameters of `p₁` to zero or from
+letting `ρ` tend to `∞` or to `-∞`, and the limits of the degrees as `α_i` or `β_j` tends to `∞` or to
+`-∞`. -/
 
 @[expose] public section
 

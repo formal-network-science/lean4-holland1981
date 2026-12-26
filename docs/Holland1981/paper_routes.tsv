@@ -5,7 +5,7 @@
 # when the paper derives the claim, 0 when it asserts it. "cited" lists the earlier results from which
 # the paper derives the claim.
 #
-# Section 1, the statistics of a digraph.
+# Section 1 and Eqs. (1)-(7), the statistics of a digraph.
 holland1981:fig:2:margins	claim	0	
 holland1981:mutuals-card	claim	0	
 holland1981:in-degree-card	claim	0	
@@ -27,7 +27,7 @@ holland1981:eq:21	equation	1	holland1981:eq:14
 holland1981:odds-factors	claim	1	
 holland1981:eq:22:solve	equation	1	
 holland1981:normalizer	claim	1	holland1981:eq:21,holland1981:eq:22:solve
-holland1981:p1-dyads	claim	0	
+holland1981:p1-dyads	claim	1	holland1981:eq:21
 holland1981:more-general	claim	0	
 holland1981:constraint	claim	0	
 holland1981:identifying	claim	0	
@@ -64,7 +64,8 @@ holland1981:eq:30:mean	equation	0
 holland1981:eq:28	equation	1	holland1981:eq:27
 holland1981:mle-unique	claim	0	
 holland1981:beta-minus-infinity	claim	0	
-holland1981:beta-minus-infinity:no-mle	claim	0	
+# P. 47 gives the reason: the value of the estimate that Eq. (30) requires.
+holland1981:beta-minus-infinity:no-mle	claim	1	holland1981:eq:28,holland1981:eq:30:mean
 holland1981:scaling:start	claim	0	
 # The convergence is asserted, "by using the methods described by Darroch and Ratcliff (1972)".
 holland1981:scaling	claim	0	

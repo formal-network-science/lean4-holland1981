@@ -1,0 +1,9 @@
+# label	±other	reason
+holland1981:normalizer	-holland1981:eq:22:solve	Eqs. (22)-(25) define the arrays of the parameters (`tables`); the proof uses the formula for n_ij, not that the arrays are the only solution of Eqs. (12), (15) and (16)
+holland1981:p1-dyads	+holland1981:dyads-specify	the paper leaves implicit that the probabilities of the dyads specify the distribution of X
+holland1981:eq:28	-holland1981:eq:27	Eq. (27) is the likelihood function that is differentiated; the derivative is that of a general exponential family, which the paper invokes in the same sentence, and it does not need the product form of the normalizing constant
+holland1981:table:3:ratios	-holland1981:table:3	the ratios are those of the exact values, of which Table 3 gives two or three digits
+holland1981:table:3:ratios	+holland1981:fig:5:margins	the exact values are computed from the margins of Figure 5
+holland1981:table:7:beta-monotone	-holland1981:table:7:values	the proof uses the bounds of 0.0001 on the estimates, from which the values of Table 7 are proved too, and the printed digits cannot show that two estimates are equal
+holland1981:table:7:beta-monotone	+holland1981:eq:22:solve	the estimates of nodes with equal degrees are equal by the uniqueness of the estimates, whose proof uses that the arrays of a p1 distribution satisfy Eqs. (12), (15) and (16)
+holland1981:table:7:alpha-monotone	-holland1981:table:7:values	the proof uses the bounds of 0.0001 on the estimates, from which the values of Table 7 are proved too: the two estimates differ by 0.016, and the printed .49 and .48 are off by up to 0.006

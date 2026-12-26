@@ -155,8 +155,8 @@ theorem isMLE_columns_iff (hg : 2 ≤ g) (x : AdjMatrix g) (π : Params g) :
     simp only [hζ.1.2, hζ.2, add_zero, ← mul_sum, h0, h, zero_mul, mul_zero, sum_const_zero]
 
 /-- **p. 47** (`holland1981:eq:54:columns-equal`): under `ρ = 0` and `α_i = 0`, nodes with the same
-in-degree have the same estimate of attractiveness. The paper assumes there that the parameters
-that are not estimated are zero. -/
+in-degree have the same estimate of attractiveness. Here the parameters that are not estimated are
+zero. -/
 theorem beta_eq_of_inDegree_eq (hg : 2 ≤ g) {x : AdjMatrix g} {π : Params g}
     (h : IsMLE {π | π ∈ H₁ g ∧ ∀ i, π.α i = 0} x π) {j k : Fin g}
     (hjk : inDegree x j = inDegree x k) : π.β j = π.β k := by
