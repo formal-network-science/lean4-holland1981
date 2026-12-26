@@ -114,6 +114,13 @@ theorem p1_eq_prod_of_rho_eq_zero {π : Params g} (hπ : π.ρ = 0) (x : AdjMatr
       if x.1 i j then (tiesOf (tables π)).p i j else (tiesOf (tables π)).q i j := by
   sorry
 
+/-- The probability of `x` in terms of the estimates `p̂_ij` and `q̂_ij = 1 - p̂_ij` of the submodel
+`ρ = 0`. -/
+theorem dyadProb_eq_prod_ties {x : AdjMatrix g} {t : Tables g} (h : IsFit (H₁ g) x t) :
+    dyadProb t x = ∏ i, ∏ j with j ≠ i,
+      if x.1 i j then (tiesOf t).p i j else 1 - (tiesOf t).p i j := by
+  sorry
+
 /-- **p. 41** (`holland1981:scaling:ties:start`): the initial values `p_ij = q_ij = .50` are those of
 the parameters zero. -/
 theorem tiesOf_tables_zero (g : ℕ) : tiesOf (tables (⟨0, 0, 0, 0⟩ : Params g)) =
