@@ -10,10 +10,10 @@ import Mathlib.Probability.Moments.ComplexMGF
 
 /-! # The chi-squared law
 
-The sum of the squares of `n` independent standard normal variables has the gamma law of shape `n / 2`
-and rate `1 / 2`, the chi-squared law with `n` degrees of freedom. More generally, that is the law of
-the squared norm of the orthogonal projection of a standard Gaussian vector to a subspace of
-dimension `n`.
+The sum of the squares of `n` independent standard normal variables has the gamma law of shape
+`n / 2` and rate `1 / 2`, the chi-squared law with `n` degrees of freedom. More generally, that is
+the law of the squared norm of the orthogonal projection of a standard Gaussian vector to a subspace
+of dimension `n`.
 
 ## Main statements
 
@@ -51,6 +51,7 @@ section Gamma
 
 variable {a r : ℝ}
 
+/-- The integral of a function for a gamma law, as an integral over the positive half-line. -/
 private lemma integral_gammaMeasure (ha : 0 < a) (hr : 0 < r) (f : ℝ → ℝ) :
     ∫ x, f x ∂gammaMeasure a r =
       ∫ x in Ioi 0, r ^ a / Gamma a * (x ^ (a - 1) * exp (-(r * x)) * f x) := by
@@ -119,8 +120,8 @@ theorem integral_exp_mul_sq_gaussianReal (t : ℝ) :
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **The chi-squared law**: the sum of the squares of `n` independent standard normal variables, `n`
-positive, has the gamma law of shape `n / 2` and rate `1 / 2`. -/
+/-- **The chi-squared law**: the sum of the squares of `n` independent standard normal variables,
+`n` positive, has the gamma law of shape `n / 2` and rate `1 / 2`. -/
 theorem pi_gaussianReal_map_sum_sq [Nonempty ι] :
     (Measure.pi fun _ : ι ↦ gaussianReal 0 1).map (fun x ↦ ∑ i, x i ^ 2) =
       gammaMeasure (Fintype.card ι / 2) (1 / 2) := by
