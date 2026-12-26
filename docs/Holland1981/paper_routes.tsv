@@ -1,0 +1,149 @@
+# label	environment	proved	cited statements
+# Holland and Leinhardt 1981 has no TeX source and numbers only its equations, so every row is written
+# by hand from the published pages. A numbered equation is eq:<its number>, a claim in running text, in
+# a figure or in a table has a name of ours; all labels carry the prefix holland1981:. "proved" is 1
+# when the paper derives the claim, 0 when it asserts it. "cited" lists the earlier results from which
+# the paper derives the claim.
+#
+# Section 1, the statistics of a digraph.
+holland1981:fig:2:margins	claim	0	
+holland1981:mutuals-card	claim	0	
+holland1981:in-degree-card	claim	0	
+holland1981:eq:3:edges	claim	0	
+holland1981:mean-out	claim	0	
+holland1981:symmetric	claim	0	
+holland1981:eq:6	equation	0	
+holland1981:eq:7	equation	0	
+# Section 2.1, independent dyads and the p1 distribution.
+holland1981:eq:12:sum	equation	0	
+holland1981:eq:13:law	equation	1	
+holland1981:dyads-specify	claim	0	
+holland1981:eq:14	equation	1	
+holland1981:natural-parameters	claim	0	
+holland1981:eq:17	equation	0	
+holland1981:force-of-reciprocation	claim	1	holland1981:eq:17
+holland1981:eq:18	equation	0	
+holland1981:eq:21	equation	1	holland1981:eq:14
+holland1981:odds-factors	claim	1	
+holland1981:eq:22:solve	equation	1	
+holland1981:normalizer	claim	1	holland1981:eq:21,holland1981:eq:22:solve
+holland1981:p1-dyads	claim	0	
+holland1981:more-general	claim	0	
+holland1981:constraint	claim	0	
+holland1981:identifying	claim	0	
+# Table 1.
+holland1981:table:1:1	claim	0	
+holland1981:table:1:2	claim	0	
+holland1981:table:1:3	claim	0	
+holland1981:table:1:4	claim	0	
+holland1981:table:1:5	claim	0	
+holland1981:table:1:6	claim	0	
+holland1981:table:1:7	claim	0	
+holland1981:table:1:7:complete	claim	0	
+holland1981:table:1:7:limit	claim	0	
+holland1981:table:1:8	claim	0	
+holland1981:productivity	claim	0	
+holland1981:productivity-limits	claim	0	
+holland1981:attractiveness	claim	0	
+holland1981:attractiveness-limits	claim	0	
+# Section 2.2, simulation.
+holland1981:simulation	claim	0	
+holland1981:fig:3:margins	claim	0	
+holland1981:fig:3:statistics	claim	0	
+holland1981:fig:3:comparisons	claim	0	
+holland1981:fig:3:mean	claim	0	
+holland1981:table:2:a	claim	0	
+# Section 3, estimation.
+holland1981:eq:27	equation	1	holland1981:normalizer
+holland1981:eq:28:mean	equation	0	
+holland1981:eq:29:mean	equation	0	
+holland1981:eq:30:mean	equation	0	
+# The likelihood equations: "found by differentiating (27)".
+holland1981:eq:28	equation	1	holland1981:eq:27
+holland1981:mle-unique	claim	0	
+holland1981:beta-minus-infinity	claim	0	
+holland1981:beta-minus-infinity:no-mle	claim	0	
+holland1981:scaling:start	claim	0	
+# The convergence is asserted, "by using the methods described by Darroch and Ratcliff (1972)".
+holland1981:scaling	claim	0	
+holland1981:scaling:zeros	claim	0	
+holland1981:scaling:zeros:fit	claim	0	
+holland1981:scaling:H1	claim	0	
+holland1981:scaling:H2	claim	0	
+holland1981:eq:43	equation	0	
+holland1981:eq:44	equation	0	
+holland1981:eq:44:indep	claim	0	
+holland1981:scaling:ties:start	claim	0	
+holland1981:scaling:ties	claim	0	
+holland1981:eq:45	equation	0	
+holland1981:eq:28:H2	claim	0	
+holland1981:eq:28:H0	claim	0	
+holland1981:eq:54	equation	0	
+holland1981:eq:54:exists	claim	0	
+holland1981:eq:54:tables	claim	1	holland1981:eq:54
+holland1981:eq:54:columns	claim	0	
+# Section 3.2, tests.
+holland1981:hypotheses:nested	claim	0	
+holland1981:eq:26:dimension	claim	0	
+holland1981:hypotheses:nuisance	claim	0	
+holland1981:hypotheses:H2-H3	claim	0	
+holland1981:eq:59	equation	0	
+holland1981:table:2:chi-squared	claim	0	
+holland1981:table:2:averages	claim	0	
+holland1981:table:2:bias	claim	0	
+# From Lehmann (1959, p. 134).
+holland1981:umpu:reciprocity	claim	1	
+holland1981:null-conditional	claim	0	
+holland1981:eq:61:p1	claim	0	
+holland1981:eq:61:linear	claim	0	
+holland1981:umpu:fit	claim	1	
+holland1981:eq:62	equation	0	
+# Section 3.3, the triad census.
+holland1981:fig:4:classes	claim	0	
+holland1981:fig:4:codes	claim	0	
+holland1981:triad-census:sum	claim	0	
+holland1981:intransitivity	claim	0	
+holland1981:eq:64:max	claim	0	
+holland1981:eq:64:chi-squared	claim	0	
+holland1981:eq:64:df	claim	0	
+holland1981:eq:64:df-attained	claim	0	
+# Section 4, Sampson's data.
+holland1981:fig:5:margins	claim	0	
+holland1981:table:3	claim	0	
+holland1981:table:3:ratios	claim	1	holland1981:table:3
+holland1981:table:7:exists	claim	0	
+holland1981:table:7:values	claim	0	
+holland1981:table:7:odds-ratio	claim	0	
+holland1981:table:7:odds-ratio-exact	claim	0	
+holland1981:table:7:beta-monotone	claim	1	holland1981:table:7:values
+holland1981:table:7:rho-zero	claim	0	
+holland1981:table:7:alpha-monotone	claim	1	holland1981:table:7:values
+holland1981:table:4:values	claim	0	
+holland1981:table:4:margins	claim	0	
+holland1981:table:5:values	claim	0	
+holland1981:table:6	claim	0	
+holland1981:fig:6:codes	claim	0	
+holland1981:table:5:unexpected	claim	0	
+holland1981:table:5:blocks	claim	0	
+holland1981:table:5:exact	claim	0	
+holland1981:eq:65	equation	0	
+holland1981:eq:65:null	claim	0	
+holland1981:eq:66	equation	0	
+holland1981:eq:66:sampson	claim	0	
+holland1981:llr:sampson	claim	0	
+holland1981:llr:sampson:significance	claim	0	
+holland1981:table:8:census	claim	0	
+holland1981:table:8:differences	claim	0	
+holland1981:table:8:tau	claim	0	
+# Section 5, two relationships.
+holland1981:eq:67	equation	0	
+holland1981:artifact	claim	0	
+holland1981:artifact:wide	claim	0	
+holland1981:eq:71	equation	0	
+holland1981:eq:72	equation	0	
+holland1981:mutually-exclusive	claim	0	
+holland1981:eq:73	equation	1	
+holland1981:eq:79	equation	1	holland1981:eq:72,holland1981:eq:73
+holland1981:eq:79:dyads	claim	1	holland1981:eq:79
+holland1981:eq:79:exists	claim	0	
+holland1981:eq:79:independent	claim	0	
