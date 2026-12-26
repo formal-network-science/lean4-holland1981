@@ -17,16 +17,10 @@ open Finset Filter Topology
 
 variable {g : ℕ}
 
-/-- The arrays `T k` converge to `t` along the filter `l`, entry by entry. -/
-def TendsToTables {κ : Type*} (T : κ → Tables g) (l : Filter κ) (t : Tables g) : Prop :=
-  ∀ i j, Tendsto (fun k ↦ (T k).m i j) l (𝓝 (t.m i j)) ∧
-    Tendsto (fun k ↦ (T k).a i j) l (𝓝 (t.a i j)) ∧
-    Tendsto (fun k ↦ (T k).n i j) l (𝓝 (t.n i j))
-
 /-- `t` holds the maximum likelihood estimates `m̂_ij`, `â_ij` and `n̂_ij` under the hypothesis
-`H`: `t` is a limit of the arrays of members of `H`, and gives the observed `x` the least upper bound
-of the likelihood. The estimates of the parameters may be infinite, and some of the entries of `t`
-are then zero (p. 39). -/
+`H`: `t` is a limit of the arrays of members of `H`, and gives the observed `x` the least upper
+bound of the likelihood. The estimates of the parameters may be infinite, and some of the entries of
+`t` are then zero (p. 39). -/
 structure IsFit (H : Set (Params g)) (x : AdjMatrix g) (t : Tables g) : Prop where
   isDyadLaw : IsDyadLaw t
   exists_tendsto : ∃ π : ℕ → Params g, (∀ k, π k ∈ H) ∧ TendsToTables (fun k ↦ tables (π k)) atTop t
@@ -65,7 +59,8 @@ private theorem isFit_iff {B R : Prop} {x : AdjMatrix g} {t : Tables g} :
         (hb ⟨_, ⟨centered_mem_H₃ _, centered_mem_submodel (h.1 k)⟩, rfl⟩)
 
 /-- The estimates of the probabilities of the dyads are unique. -/
-theorem IsFit.unique {H : Set (Params g)} (hH : H ∈ ({H₀ g, H₁ g, H₂ g, H₃ g} : Set (Set (Params g))))
+theorem IsFit.unique {H : Set (Params g)}
+    (hH : H ∈ ({H₀ g, H₁ g, H₂ g, H₃ g} : Set (Set (Params g))))
     {x : AdjMatrix g} {t t' : Tables g} (h : IsFit H x t) (h' : IsFit H x t') : t = t' := by
   obtain ⟨B, R, rfl⟩ := exists_eq_submodel hH
   obtain ⟨⟨π, hπ⟩, hx⟩ := isFit_iff.1 h
@@ -186,27 +181,12 @@ theorem equation44 {π : Params g} (hπ : π.ρ = 0) {i j : Fin g} (hij : i ≠ 
   simp only [tiesOf, h1, h2]
   rw [div_div_div_cancel_right₀ h3.ne', div_one, Real.log_exp]
 
-/-- When `m_ij = p_ij p_ji`, `a_ij = p_ij q_ji` and `n_ij = q_ij q_ji`, the probability of `x` is a
-product over the ordered pairs of nodes. -/
-private theorem dyadProb_eq_prod_tiesOf {t : Tables g}
-    (ht : ∀ i j, i ≠ j → t.m i j = (tiesOf t).p i j * (tiesOf t).p j i ∧
-      t.a i j = (tiesOf t).p i j * (tiesOf t).q j i ∧
-      t.n i j = (tiesOf t).q i j * (tiesOf t).q j i) (x : AdjMatrix g) :
-    dyadProb t x = ∏ i, ∏ j with j ≠ i,
-      if x.1 i j then (tiesOf t).p i j else (tiesOf t).q i j := by
-  rw [dyadProb_eq_prod, prod_ne_eq_prod_lt]
-  refine prod_lt_congr fun i j hij ↦ ?_
-  obtain ⟨h1, h2, h3⟩ := ht i j hij.ne
-  obtain ⟨-, h4, -⟩ := ht j i hij.ne'
-  cases x.1 i j <;> cases x.1 j i <;> simp only [Tables.cell, h1, h2, h3, h4, ite_true,
-    Bool.false_eq_true, ite_false, mul_comm]
-
 /-- **p. 40** (`holland1981:eq:44:indep`): when `ρ = 0`, the entries `X_ij` are independent. -/
 theorem p1_eq_prod_of_rho_eq_zero {π : Params g} (hπ : π.ρ = 0) (x : AdjMatrix g) :
     p1 π x = ∏ i, ∏ j with j ≠ i,
       if x.1 i j then (tiesOf (tables π)).p i j else (tiesOf (tables π)).q i j := by
   rw [p1_eq_dyadProb]
-  exact dyadProb_eq_prod_tiesOf (fun i j _ ↦ tables_eq_ties hπ i j) x
+  exact dyadProb_eq_prod_ne (fun i j _ ↦ tables_eq_ties hπ i j) x
 
 /-- The probability of `x` in terms of the estimates `p̂_ij` and `q̂_ij = 1 - p̂_ij` of the submodel
 `ρ = 0`. -/
@@ -219,7 +199,7 @@ theorem dyadProb_eq_prod_ties {x : AdjMatrix g} {t : Tables g} (h : IsFit (H₁ 
   have hq : ∀ i j, Tendsto (fun k ↦ (tiesOf (tables (π k))).q i j) atTop (𝓝 ((tiesOf t).q i j)) :=
     fun i j ↦ (hlim i j).2.2.add (hlim j i).2.1
   have h1 := fun k ↦ tables_eq_ties (hπ k).2
-  rw [dyadProb_eq_prod_tiesOf (fun i j _ ↦
+  rw [dyadProb_eq_prod_ne (p := (tiesOf t).p) (q := (tiesOf t).q) (fun i j _ ↦
     ⟨tendsto_nhds_unique (hlim i j).1 (((hp i j).mul (hp j i)).congr fun k ↦ (h1 k i j).1.symm),
       tendsto_nhds_unique (hlim i j).2.1
         (((hp i j).mul (hq j i)).congr fun k ↦ (h1 k i j).2.1.symm),
@@ -227,8 +207,8 @@ theorem dyadProb_eq_prod_ties {x : AdjMatrix g} {t : Tables g} (h : IsFit (H₁ 
         (((hq i j).mul (hq j i)).congr fun k ↦ (h1 k i j).2.2.symm)⟩) x]
   exact prod_ne_congr fun i j hij ↦ by rw [tiesOf_q h.isDyadLaw hij]
 
-/-- **p. 41** (`holland1981:scaling:ties:start`): the initial values `p_ij = q_ij = .50` are those of
-the parameters zero. -/
+/-- **p. 41** (`holland1981:scaling:ties:start`): the initial values `p_ij = q_ij = .50` are those
+of the parameters zero. -/
 theorem tiesOf_tables_zero (g : ℕ) : tiesOf (tables (⟨0, 0, 0, 0⟩ : Params g)) =
     ⟨fun i j ↦ if i = j then 0 else 0.5, fun i j ↦ if i = j then 0 else 0.5⟩ := by
   ext i j <;> simp only [tables_zero, tiesOf, eq_comm (a := j)] <;> split_ifs <;> norm_num

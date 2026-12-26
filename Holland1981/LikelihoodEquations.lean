@@ -50,9 +50,11 @@ theorem expect_inDegree (π : Params g) (j : Fin g) :
 
 /-! ### The likelihood equations for a linear family of parameters -/
 
+/-- The real vector space of the parameters `(ρ, θ, {α_i}, {β_j})`. -/
+abbrev ParamSpace (g : ℕ) : Type := ℝ × ℝ × (Fin g → ℝ) × (Fin g → ℝ)
+
 /-- The linear map that takes the parameters `(ρ, θ, {α_i}, {β_j})` to the exponent of Eq. (8). -/
-private noncomputable def exponent (g : ℕ) :
-    (ℝ × ℝ × (Fin g → ℝ) × (Fin g → ℝ)) →ₗ[ℝ] AdjMatrix g → ℝ where
+private noncomputable def exponent (g : ℕ) : ParamSpace g →ₗ[ℝ] AdjMatrix g → ℝ where
   toFun v x := v.1 * mutuals x + v.2.1 * edges x + ∑ i, v.2.2.1 i * outDegree x i +
     ∑ j, v.2.2.2 j * inDegree x j
   map_add' v w := by
@@ -68,9 +70,8 @@ private noncomputable def exponent (g : ℕ) :
 private theorem exponent_apply (ζ : Params g) (x : AdjMatrix g) :
     exponent g (ζ.ρ, ζ.θ, ζ.α, ζ.β) x = ζ.ρ * mutuals x +
       ∑ i, (ζ.θ + ζ.α i) * (outDegree x i : ℝ) + ∑ j, ζ.β j * (inDegree x j : ℝ) := by
-  simp only [exponent, LinearMap.coe_mk, AddHom.coe_mk, add_mul, sum_add_distrib, ← mul_sum]
-  rw [edges, Nat.cast_sum]
-  simp only [outDegree]
+  simp only [exponent, LinearMap.coe_mk, AddHom.coe_mk, add_mul, sum_add_distrib, ← mul_sum,
+    sum_cast_outDegree]
   ring
 
 /-- The `p₁` distribution is an exponential family. -/
@@ -80,24 +81,18 @@ private theorem p1_eq_prob (π : Params g) :
   rw [p1, normalizer, ← div_eq_mul_inv]
   rfl
 
-/-- The out-degrees and the in-degrees have the same total. -/
-private theorem sum_outDegree_eq_sum_inDegree (x : AdjMatrix g) :
-    ∑ i, (outDegree x i : ℝ) = ∑ j, (inDegree x j : ℝ) := by
-  simp only [outDegree, inDegree, Nat.cast_sum]
-  exact sum_comm
-
 /-- The differences of the out-degrees from their expected values and those of the in-degrees have
 the same total. -/
 theorem sum_outDegree_sub_expect (x : AdjMatrix g) (π : Params g) :
     ∑ i, ((outDegree x i : ℝ) - expect π fun y ↦ (outDegree y i : ℝ)) =
       ∑ j, ((inDegree x j : ℝ) - expect π fun y ↦ (inDegree y j : ℝ)) := by
-  simp only [sum_sub_distrib, ← expect_sum, sum_outDegree_eq_sum_inDegree]
+  simp only [sum_sub_distrib, ← expect_sum, sum_cast_outDegree, sum_cast_inDegree]
 
 /-- The likelihood equations of a linear family of parameters `H`: `π` is a maximum likelihood
 estimate if and only if, in each direction `ζ` of `H`, the combination of the sufficient statistics
 with the coefficients `ζ` equals its expected value. -/
 theorem isMLE_iff_of_submodule {H : Set (Params g)}
-    (V : Submodule ℝ (ℝ × ℝ × (Fin g → ℝ) × (Fin g → ℝ)))
+    (V : Submodule ℝ (ParamSpace g))
     (hV : ∀ π : Params g, (π.ρ, π.θ, π.α, π.β) ∈ V ↔ π ∈ H) (x : AdjMatrix g) (π : Params g) :
     IsMLE H x π ↔ π ∈ H ∧ ∀ ζ ∈ H,
       ζ.ρ * ((mutuals x : ℝ) - expect π fun y ↦ (mutuals y : ℝ)) +
@@ -255,7 +250,7 @@ theorem isMLE_unique (hg : 3 ≤ g) {x : AdjMatrix g} {π π' : Params g} (h : I
     (h' : IsMLE (H₃ g) x π') : π = π' := by
   refine p1_injOn hg h.1 h'.1 ?_
   rw [p1_eq_prob, p1_eq_prob]
-  let V : Submodule ℝ (ℝ × ℝ × (Fin g → ℝ) × (Fin g → ℝ)) :=
+  let V : Submodule ℝ (ParamSpace g) :=
     Submodule.prod ⊤ (Submodule.prod ⊤ ((zeroSum g).prod (zeroSum g)))
   have hV : ∀ v, v ∈ V ↔ (⟨v.1, v.2.1, v.2.2.1, v.2.2.2⟩ : Params g) ∈ H₃ g := fun v ↦ by
     simp [V, Submodule.mem_prod, mem_zeroSum, H₃]

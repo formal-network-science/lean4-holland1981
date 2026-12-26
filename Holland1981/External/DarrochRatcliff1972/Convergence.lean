@@ -1,7 +1,7 @@
 module
 
 public import Holland1981.Basic.Analysis.GeneralizedIterativeScaling
-import Mathlib.LinearAlgebra.Dual.Lemmas
+import Holland1981.Basic.LinearAlgebra.RowSpace
 
 /-! # Darroch and Ratcliff (1972): generalized iterative scaling
 
@@ -19,16 +19,18 @@ namespace External.DarrochRatcliff1972
 
 open Finset Filter Topology
 
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+variable {ι : Type*} [Fintype ι]
 
 /-- One step of generalized iterative scaling: `p_i` is multiplied by
 `∏ r, (h_r / ∑ j, a_rj p_j) ^ a_ri`. -/
-noncomputable def step (a : κ → ι → ℝ) (h : κ → ℝ) (p : ι → ℝ) : ι → ℝ :=
+noncomputable def step {κ : Type*} [Fintype κ] (a : κ → ι → ℝ) (h : κ → ℝ) (p : ι → ℝ) :
+    ι → ℝ :=
   fun i ↦ p i * ∏ r, (h r / ∑ j, a r j * p j) ^ a r i
 
 section Cyclic
 
-variable {k : ℕ} {a : Fin k → κ → ι → ℝ} {π p : ι → ℝ}
+variable {k : ℕ} {κ : Fin k → Type*} [∀ m, Fintype (κ m)] {a : (m : Fin k) → κ m → ι → ℝ}
+  {π p : ι → ℝ}
 
 /-- Constraints with nonnegative coefficients whose columns add up to 1, with their current values
 as the denominators, satisfy the hypotheses of generalized iterative scaling. -/
@@ -50,27 +52,21 @@ constraints, and the multipliers are the exponentials of its coefficients. -/
 private theorem exists_multipliers (hπ : ∀ i, 0 < π i) (hp : ∀ i, 0 < p i)
     (h : ∀ w : ι → ℝ, (∀ m r, ∑ i, a m r i * w i = 0) →
       ∑ i, w i * (Real.log (p i) - Real.log (π i)) = 0) :
-    ∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧
+    ∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
       ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i := by
-  classical
-  let L : Fin k × κ → (ι → ℝ) →ₗ[ℝ] ℝ := fun x ↦ ∑ i, a x.1 x.2 i • LinearMap.proj i
-  let K : (ι → ℝ) →ₗ[ℝ] ℝ := ∑ i, (Real.log (p i) - Real.log (π i)) • LinearMap.proj i
-  have hK : K ∈ Submodule.span ℝ (Set.range L) := by
-    refine mem_span_of_iInf_ker_le_ker fun w hw ↦ ?_
-    simp only [Submodule.mem_iInf, LinearMap.mem_ker] at hw ⊢
-    have h1 := h w fun m r ↦ by simpa [L] using hw (m, r)
-    simpa [K, mul_comm] using h1
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 hK
-  refine ⟨fun m r ↦ Real.exp (c (m, r)), fun _ _ ↦ Real.exp_pos _, fun i ↦ ?_⟩
-  have h1 : ∑ m, ∑ r, c (m, r) * a m r i = Real.log (p i) - Real.log (π i) := by
-    simpa [L, K, Pi.single_apply, Fintype.sum_prod_type] using
-      LinearMap.congr_fun hc (Pi.single i 1)
+  obtain ⟨c, hc⟩ := Matrix.exists_vecMul_eq_of_mulVec_eq_zero
+    (fun (r : (m : Fin k) × κ m) i ↦ a r.1 r.2 i) (fun i ↦ Real.log (p i) - Real.log (π i))
+    fun w hw ↦ by
+      simpa only [dotProduct, mul_comm] using h w fun m r ↦ congrFun hw ⟨m, r⟩
+  refine ⟨fun m r ↦ Real.exp (c ⟨m, r⟩), fun _ _ ↦ Real.exp_pos _, fun i ↦ ?_⟩
+  have h1 : ∑ m, ∑ r, c ⟨m, r⟩ * a m r i = Real.log (p i) - Real.log (π i) := by
+    simpa only [Matrix.vecMul, dotProduct, Fintype.sum_sigma] using congrFun hc i
   simp only [← Real.exp_mul, ← Real.exp_sum]
   rw [h1, Real.exp_sub, Real.exp_log (hp i), Real.exp_log (hπ i), mul_div_cancel₀ _ (hπ i).ne']
 
 /-- The converse: when `p` has this form, `log (p / π)` is orthogonal to the vectors that the
 constraints annihilate. -/
-private theorem sum_mul_log_sub_eq_zero (hπ : ∀ i, 0 < π i) {l : Fin k → κ → ℝ}
+private theorem sum_mul_log_sub_eq_zero (hπ : ∀ i, 0 < π i) {l : (m : Fin k) → κ m → ℝ}
     (hl : ∀ m r, 0 < l m r) (hp : ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) {w : ι → ℝ}
     (hw : ∀ m r, ∑ i, a m r i * w i = 0) :
     ∑ i, w i * (Real.log (p i) - Real.log (π i)) = 0 := by
@@ -93,25 +89,23 @@ private theorem sum_mul_log_sub_eq_zero (hπ : ∀ i, 0 < π i) {l : Fin k → �
 /-- The convergence for several sets of constraints, whose steps are applied cyclically. The limit
 does not depend on the sequence, by the uniqueness of the solution with multipliers
 (`GeneralizedIterativeScaling.eq_of_tendsto` for constant sequences). -/
-private theorem cyclic [NeZero k] {h : Fin k → κ → ℝ} (hπ : ∀ i, 0 < π i)
+private theorem cyclic [NeZero k] {h : (m : Fin k) → κ m → ℝ} (hπ : ∀ i, 0 < π i)
     (hπ1 : ∑ i, π i ≤ 1) (ha : ∀ m r i, 0 ≤ a m r i)
     (ha1 : ∀ m i, ∑ r, a m r i = 1) (hh1 : ∀ m, ∑ r, h m r = 1)
     (consistent : ∃ q : ι → ℝ, (∀ i, 0 < q i) ∧ ∀ m r, ∑ i, a m r i * q i = h m r) :
     ∃ p : ι → ℝ, ((∀ i, 0 < p i) ∧ (∀ m r, ∑ i, a m r i * p i = h m r) ∧
-        ∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧ ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) ∧
+        ∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
+          ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) ∧
       (∀ p' : ι → ℝ, (∀ i, 0 < p' i) → (∀ m r, ∑ i, a m r i * p' i = h m r) →
-        (∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧ ∀ i, p' i = π i * ∏ m, ∏ r, l m r ^ a m r i) →
-          p' = p) ∧
+        (∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
+          ∀ i, p' i = π i * ∏ m, ∏ r, l m r ^ a m r i) → p' = p) ∧
       ∀ q : ℕ → ι → ℝ, q 0 = π →
         (∀ n, q (n + 1) = step (a (Fin.ofNat k n)) (h (Fin.ofNat k n)) (q n)) →
         Tendsto q atTop (𝓝 p) := by
   obtain ⟨y, hy, hyh⟩ := consistent
-  have hrows : ∀ (m : Fin k) (z : ι → ℝ), ∑ r, ∑ i, a m r i * z i = ∑ i, z i := by
-    intro m z
-    rw [sum_comm]
-    simp only [← sum_mul, ha1, one_mul]
   have hy1 : ∑ i, y i = 1 := by
-    rw [← hrows 0 y, sum_congr rfl fun r _ ↦ hyh 0 r, hh1]
+    rw [← hh1 0, sum_congr rfl fun r _ ↦ (hyh 0 r).symm, sum_comm]
+    simp only [← sum_mul, ha1, one_mul]
   have hstep : ∀ m q, step (a m) (h m) q =
       GeneralizedIterativeScaling.step (a m) (fun q r ↦ ∑ i, a m r i * q i) y q := by
     intro m q
@@ -121,7 +115,7 @@ private theorem cyclic [NeZero k] {h : Fin k → κ → ℝ} (hπ : ∀ i, 0 < �
   have hlim : ∀ q : ℕ → ι → ℝ, q 0 = π →
       (∀ n, q (n + 1) = step (a (Fin.ofNat k n)) (h (Fin.ofNat k n)) (q n)) →
       ∃ p : ι → ℝ, (∀ i, 0 < p i) ∧ (∀ m r, ∑ i, a m r i * p i = h m r) ∧
-        (∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧
+        (∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
           ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) ∧ Tendsto q atTop (𝓝 p) := by
     intro q hq₀ hq
     obtain ⟨p, -, h1, h2, h3⟩ := GeneralizedIterativeScaling.exists_tendsto_of_step
@@ -133,19 +127,17 @@ private theorem cyclic [NeZero k] {h : Fin k → κ → ℝ} (hπ : ∀ i, 0 < �
   -- Two solutions with multipliers are equal.
   have huniq : ∀ p p' : ι → ℝ, (∀ i, 0 < p i) → (∀ i, 0 < p' i) →
       (∀ m r, ∑ i, a m r i * p i = h m r) → (∀ m r, ∑ i, a m r i * p' i = h m r) →
-      (∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧
+      (∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
         ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) →
-      (∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧
+      (∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
         ∀ i, p' i = π i * ∏ m, ∏ r, l m r ^ a m r i) → p' = p := by
     rintro p p' hp hp' hph hph' ⟨l, hl, hpl⟩ ⟨l', hl', hpl'⟩
     have hw : ∀ m r, ∑ i, a m r i * (p' i - p i) = 0 := fun m r ↦ by
       simp only [mul_sub, sum_sub_distrib, hph, hph', sub_self]
-    refine GeneralizedIterativeScaling.eq_of_tendsto (q₀ := π) ?_ (fun _ ↦ hp') (fun _ ↦ hp)
+    exact GeneralizedIterativeScaling.eq_of_tendsto (q₀ := π) (fun _ ↦ hp') (fun _ ↦ hp)
       tendsto_const_nhds tendsto_const_nhds
       (fun _ ↦ sum_mul_log_sub_eq_zero hπ hl' hpl' hw)
       fun _ ↦ sum_mul_log_sub_eq_zero hπ hl hpl hw
-    rw [← hrows 0 p', ← hrows 0 p]
-    simp only [hph, hph']
   obtain ⟨p, hp, hph, hpl, -⟩ := hlim
     (fun n ↦ n.rec π fun n q ↦ step (a (Fin.ofNat k n)) (h (Fin.ofNat k n)) q) rfl fun _ ↦ rfl
   refine ⟨p, ⟨hp, hph, hpl⟩, fun p' hp' hph' hpl' ↦ huniq p p' hp hp' hph hph' hpl hpl',
@@ -161,7 +153,8 @@ set_option linter.unusedVariables false in
 algorithm from a positive sub-probability function `π` converge to the unique positive solution of
 the constraints of the form `p_i = π_i ∏ r, l_r ^ a_ri`. The proof does not use that the `h_r` are
 positive. -/
-theorem theorem1 {a : κ → ι → ℝ} {h : κ → ℝ} {π : ι → ℝ} (hπ : ∀ i, 0 < π i) (hπ1 : ∑ i, π i ≤ 1)
+theorem theorem1 {κ : Type*} [Fintype κ] {a : κ → ι → ℝ} {h : κ → ℝ} {π : ι → ℝ}
+    (hπ : ∀ i, 0 < π i) (hπ1 : ∑ i, π i ≤ 1)
     (ha : ∀ r i, 0 ≤ a r i) (ha1 : ∀ i, ∑ r, a r i = 1) (hh : ∀ r, 0 < h r) (hh1 : ∑ r, h r = 1)
     (consistent : ∃ q : ι → ℝ, (∀ i, 0 < q i) ∧ ∀ r, ∑ i, a r i * q i = h r) :
     ∃ p : ι → ℝ, ((∀ i, 0 < p i) ∧ (∀ r, ∑ i, a r i * p i = h r) ∧
@@ -178,17 +171,19 @@ theorem theorem1 {a : κ → ι → ℝ} {h : κ → ℝ} {π : ι → ℝ} (hπ
 
 set_option linter.unusedVariables false in
 /-- **Darroch and Ratcliff (1972), Corollary 2** (`darroch1972:corollary:2`). The same for several
-sets of constraints that have a common positive solution, whose steps are applied cyclically. The
-proof does not use that the `h_mr` are positive. -/
-theorem corollary2 {k : ℕ} [NeZero k] {a : Fin k → κ → ι → ℝ} {h : Fin k → κ → ℝ} {π : ι → ℝ}
+sets of constraints, of any finite sizes, that have a common positive solution, and whose steps are
+applied cyclically. The proof does not use that the `h_mr` are positive. -/
+theorem corollary2 {k : ℕ} [NeZero k] {κ : Fin k → Type*} [∀ m, Fintype (κ m)]
+    {a : (m : Fin k) → κ m → ι → ℝ} {h : (m : Fin k) → κ m → ℝ} {π : ι → ℝ}
     (hπ : ∀ i, 0 < π i) (hπ1 : ∑ i, π i ≤ 1) (ha : ∀ m r i, 0 ≤ a m r i)
     (ha1 : ∀ m i, ∑ r, a m r i = 1) (hh : ∀ m r, 0 < h m r) (hh1 : ∀ m, ∑ r, h m r = 1)
     (consistent : ∃ q : ι → ℝ, (∀ i, 0 < q i) ∧ ∀ m r, ∑ i, a m r i * q i = h m r) :
     ∃ p : ι → ℝ, ((∀ i, 0 < p i) ∧ (∀ m r, ∑ i, a m r i * p i = h m r) ∧
-        ∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧ ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) ∧
+        ∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
+          ∀ i, p i = π i * ∏ m, ∏ r, l m r ^ a m r i) ∧
       (∀ p' : ι → ℝ, (∀ i, 0 < p' i) → (∀ m r, ∑ i, a m r i * p' i = h m r) →
-        (∃ l : Fin k → κ → ℝ, (∀ m r, 0 < l m r) ∧ ∀ i, p' i = π i * ∏ m, ∏ r, l m r ^ a m r i) →
-          p' = p) ∧
+        (∃ l : (m : Fin k) → κ m → ℝ, (∀ m r, 0 < l m r) ∧
+          ∀ i, p' i = π i * ∏ m, ∏ r, l m r ^ a m r i) → p' = p) ∧
       ∀ q : ℕ → ι → ℝ, q 0 = π →
         (∀ n, q (n + 1) = step (a (Fin.ofNat k n)) (h (Fin.ofNat k n)) (q n)) →
         Tendsto q atTop (𝓝 p) :=

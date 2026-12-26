@@ -1,7 +1,7 @@
 module
 
 public import Holland1981.IterativeScaling.Steps
-import Holland1981.P1
+public import Holland1981.P1
 
 /-! # The limits of the algorithms on the arrays
 
@@ -27,28 +27,6 @@ structure HasMargins (x : AdjMatrix g) (B R : Prop) (t : Tables g) : Prop where
   outDegree_eq : ∀ i, outDegree x i = ∑ j, (t.m i j + t.a i j)
   inDegree_eq : B → ∀ j, inDegree x j = ∑ i, (t.m i j + t.a i j)
   mutuals_eq : R → (mutuals x : ℝ) = ∑ i, ∑ j with i < j, t.m i j
-
-/-- The parameters with `α_+ = β_+ = 0` and the same arrays. -/
-noncomputable def Params.centered (π : Params g) : Params g where
-  ρ := π.ρ
-  θ := π.θ + (∑ i, π.α i) / g + (∑ j, π.β j) / g
-  α i := π.α i - (∑ i, π.α i) / g
-  β j := π.β j - (∑ j, π.β j) / g
-
-/-- The constraint `α_+ = β_+ = 0` does not restrict the arrays. -/
-theorem tables_centered (π : Params g) : tables π.centered = tables π :=
-  tables_congr rfl fun i j _ ↦ by simp only [Params.centered]; ring
-
-/-- The parameters `π.centered` satisfy the constraint `α_+ = β_+ = 0`. -/
-theorem centered_mem_H₃ (π : Params g) : π.centered ∈ H₃ g := by
-  have h : ∀ c : Fin g → ℝ, ∑ i, (c i - (∑ i, c i) / g) = 0 := by
-    intro c
-    rcases Nat.eq_zero_or_pos g with rfl | hg
-    · simp
-    · have : (g : ℝ) ≠ 0 := by positivity
-      rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
-        mul_div_cancel₀ _ this, sub_self]
-  exact ⟨h _, h _⟩
 
 /-- The parameters `π.centered` belong to the submodels of `π`. -/
 theorem centered_mem_submodel {B R : Prop} {π : Params g} (h : π ∈ submodel g B R) :
@@ -159,16 +137,10 @@ theorem exists_tendsto_cycleOf (x : AdjMatrix g) (s : Fin k → ScalingStep) {m�
     (hπ₀ : π₀ ∈ submodel g (.column ∈ Set.range s) (.mutual ∈ Set.range s)) :
     ∃ t : Tables g, IsDyadLaw t ∧
       HasMargins x (.column ∈ Set.range s) (.mutual ∈ Set.range s) t ∧
-      (∀ i j, Tendsto (fun n ↦ ((ScalingStep.cycleOf x s)^[n] (tables π₀)).m i j) atTop
-          (𝓝 (t.m i j)) ∧
-        Tendsto (fun n ↦ ((ScalingStep.cycleOf x s)^[n] (tables π₀)).a i j) atTop (𝓝 (t.a i j)) ∧
-        Tendsto (fun n ↦ ((ScalingStep.cycleOf x s)^[n] (tables π₀)).n i j) atTop
-          (𝓝 (t.n i j))) ∧
+      TendsToTables (fun n ↦ (ScalingStep.cycleOf x s)^[n] (tables π₀)) atTop t ∧
       ∃ π : ℕ → Params g,
         (∀ n, π n ∈ submodel g (.column ∈ Set.range s) (.mutual ∈ Set.range s)) ∧
-        ∀ i j, Tendsto (fun n ↦ (tables (π n)).m i j) atTop (𝓝 (t.m i j)) ∧
-          Tendsto (fun n ↦ (tables (π n)).a i j) atTop (𝓝 (t.a i j)) ∧
-          Tendsto (fun n ↦ (tables (π n)).n i j) atTop (𝓝 (t.n i j)) := by
+        TendsToTables (fun n ↦ tables (π n)) atTop t := by
   have hx := isDyadLaw_observed x
   have hstate := ScalingStep.isState_tables x π₀
   obtain ⟨u, -, hu, hlim, p, -, hpu, hnorm, hC⟩ := exists_tendsto_halfCoef

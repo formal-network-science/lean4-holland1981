@@ -6,6 +6,7 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Holland1981.Basic.Probability.ChiSquared
+import Holland1981.Introduction
 
 /-! # Section 3.3: the triad census
 
@@ -540,47 +541,12 @@ private lemma sum_pathWeights (x : AdjMatrix g) :
 
 /-! ### The values that determine the summary statistics -/
 
-private lemma sum_inDegree (x : AdjMatrix g) : ∑ j, inDegree x j = edges x := sum_comm
-
-private lemma meanDegree_eq (x : AdjMatrix g) : meanDegree x = edges x / g := by
-  rw [meanDegree, ← Nat.cast_sum, sum_inDegree]
-
-/-- The mean product of deviations, for two sequences with the mean `m`. -/
-private lemma sum_sub_mul_sub_div {a b : Fin g → ℕ} {m : ℝ} (hg : 0 < g)
-    (ha : (∑ i, (a i : ℝ)) / g = m) (hb : (∑ i, (b i : ℝ)) / g = m) :
-    (∑ i, ((a i : ℝ) - m) * (b i - m)) / g = ((∑ i, a i * b i : ℕ) : ℝ) / g - m ^ 2 := by
-  have hg' : (g : ℝ) ≠ 0 := by positivity
-  rw [div_eq_iff hg'] at ha hb
-  have h (i) : ((a i : ℝ) - m) * (b i - m) = a i * b i - m * a i - m * b i + m ^ 2 := by ring
-  simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, ha, hb, sum_const, card_univ,
-    Fintype.card_fin, nsmul_eq_mul]
-  push_cast
-  field_simp
-  ring
-
-private lemma mean_inDegree (x : AdjMatrix g) : (∑ i, (inDegree x i : ℝ)) / g = meanDegree x := rfl
-
-private lemma mean_outDegree (x : AdjMatrix g) :
-    (∑ i, (outDegree x i : ℝ)) / g = meanDegree x := by
-  rw [meanDegree_eq, ← Nat.cast_sum]
-  rfl
-
-private lemma varIn_eq (hg : 0 < g) (x : AdjMatrix g) :
-    varIn x = ((∑ j, inDegree x j ^ 2 : ℕ) : ℝ) / g - meanDegree x ^ 2 := by
-  simp only [varIn, sq (_ - _), sq (inDegree x _)]
-  exact sum_sub_mul_sub_div hg (mean_inDegree x) (mean_inDegree x)
-
-private lemma varOut_eq (hg : 0 < g) (x : AdjMatrix g) :
-    varOut x = ((∑ i, outDegree x i ^ 2 : ℕ) : ℝ) / g - meanDegree x ^ 2 := by
-  simp only [varOut, sq (_ - _), sq (outDegree x _)]
-  exact sum_sub_mul_sub_div hg (mean_outDegree x) (mean_outDegree x)
-
 /-- The covariance of the out-degree and the in-degree is the product of `COR(out, in)` and the
 standard deviations, also when one of these is 0. -/
 private lemma corOutIn_mul_sqrt (hg : 0 < g) (x : AdjMatrix g) :
     corOutIn x * √(varOut x * varIn x) =
-      ((∑ i, outDegree x i * inDegree x i : ℕ) : ℝ) / g - meanDegree x ^ 2 := by
-  rw [← sum_sub_mul_sub_div hg (mean_outDegree x) (mean_inDegree x), corOutIn]
+      (∑ i, (outDegree x i : ℝ) * inDegree x i) / g - meanDegree x ^ 2 := by
+  rw [← sum_sub_mul_sub_div (mean_outDegree x) rfl, corOutIn]
   refine div_mul_cancel_of_imp fun h ↦ ?_
   have h1 : varOut x * varIn x = 0 := by
     refine (Real.sqrt_eq_zero ?_).1 h
@@ -606,25 +572,33 @@ private lemma mem_sameSummary_iff (x y : AdjMatrix g) : y ∈ sameSummary x ↔
   rcases Nat.eq_zero_or_pos g with rfl | hg
   · simp [Subsingleton.elim y x, sameSummary]
   have hg' : (g : ℝ) ≠ 0 := by positivity
-  have hdiv (a b : ℕ) (m : ℝ) : (a : ℝ) / g - m = b / g - m ↔ a = b := by
-    rw [sub_left_inj, div_left_inj₀ hg', Nat.cast_inj]
+  have hdiv (a b : Fin g → ℕ) (m : ℝ) :
+      (∑ i, (a i : ℝ)) / g - m = (∑ i, (b i : ℝ)) / g - m ↔ ∑ i, a i = ∑ i, b i := by
+    rw [sub_left_inj, div_left_inj₀ hg']
+    exact_mod_cast Iff.rfl
   have hmean : meanDegree y = meanDegree x ↔ edges y = edges x := by
-    rw [meanDegree_eq, meanDegree_eq, div_left_inj₀ hg', Nat.cast_inj]
+    rw [equation3, equation3, div_left_inj₀ hg', Nat.cast_inj]
+  have hin (z : AdjMatrix g) := varIn_eq z
+  have hout (z : AdjMatrix g) := varOut_eq z
+  have hcor (z : AdjMatrix g) := corOutIn_mul_sqrt hg z
+  simp only [← Nat.cast_pow, ← Nat.cast_mul] at hin hout hcor
   simp only [sameSummary, mem_filter_univ]
   constructor
   · rintro ⟨h1, h2, h3, h4, h5⟩
     refine ⟨h1, hmean.1 h2, ?_, ?_, ?_⟩
-    · rwa [varIn_eq hg, varIn_eq hg, h2, hdiv] at h3
-    · rwa [varOut_eq hg, varOut_eq hg, h2, hdiv] at h4
-    · have h := corOutIn_mul_sqrt hg y
-      rwa [h3, h4, h5, corOutIn_mul_sqrt hg x, h2, hdiv, eq_comm] at h
+    · rwa [hin, hin, h2, hdiv] at h3
+    · rwa [hout, hout, h2, hdiv] at h4
+    · have h := hcor y
+      rwa [h3, h4, h5, hcor x, h2, hdiv, eq_comm] at h
   · rintro ⟨h1, h2, h3, h4, h5⟩
     have h2' := hmean.2 h2
-    have h3' : varIn y = varIn x := by rw [varIn_eq hg, varIn_eq hg, h2', h3]
-    have h4' : varOut y = varOut x := by rw [varOut_eq hg, varOut_eq hg, h2', h4]
+    have h3' : varIn y = varIn x := by rw [hin, hin, h2', hdiv, h3]
+    have h4' : varOut y = varOut x := by rw [hout, hout, h2', hdiv, h4]
     refine ⟨h1, h2', h3', h4', ?_⟩
-    rw [corOutIn, corOutIn, sum_sub_mul_sub_div hg (mean_outDegree y) (mean_inDegree y),
-      sum_sub_mul_sub_div hg (mean_outDegree x) (mean_inDegree x), h2', h3', h4', h5]
+    rw [corOutIn, corOutIn, sum_sub_mul_sub_div (mean_outDegree y) rfl,
+      sum_sub_mul_sub_div (mean_outDegree x) rfl, h2', h3', h4']
+    simp only [← Nat.cast_mul]
+    rw [(hdiv _ _ _).2 h5]
 
 /-! ### The rank of the covariance matrix -/
 

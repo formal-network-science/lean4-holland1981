@@ -1,8 +1,8 @@
 module
 
 public import Holland1981.Basic.Analysis.GeneralizedIterativeScaling
-import Mathlib.Analysis.MeanInequalities
-import Mathlib.LinearAlgebra.Dual.Lemmas
+import Holland1981.Basic.LinearAlgebra.RowSpace
+import Mathlib.Algebra.BigOperators.Field
 
 /-! # Iterative scaling with the coefficients 1/2
 
@@ -69,23 +69,6 @@ theorem prod_rpow_halfCoef_self (f : ι → κ × κ) (b : κ → ℝ) {i : ι} 
   rw [Fintype.prod_eq_single (f i).1 fun r hr ↦ by simp [halfCoef, h, hr]]
   simp [halfCoef, h]
 
-/-- A vector that is orthogonal to every `w` that the rows of `A` annihilate is a combination of the
-rows of `A`. -/
-theorem exists_eq_sum_of_orthogonal {ν : Type*} [Fintype ν] (A : ν → ι → ℝ) (v : ι → ℝ)
-    (h : ∀ w : ι → ℝ, (∀ r, ∑ i, A r i * w i = 0) → ∑ i, w i * v i = 0) :
-    ∃ c : ν → ℝ, ∀ i, v i = ∑ r, c r * A r i := by
-  classical
-  have h1 := mem_span_of_iInf_ker_le_ker (𝕜 := ℝ) (E := ι → ℝ)
-    (L := fun r ↦ Fintype.linearCombination ℝ (A r)) (K := Fintype.linearCombination ℝ v) (by
-      intro w hw
-      simp only [Submodule.mem_iInf, LinearMap.mem_ker, Fintype.linearCombination_apply,
-        smul_eq_mul] at hw ⊢
-      exact h w fun r ↦ by simpa only [mul_comm] using hw r)
-  obtain ⟨c, hc⟩ := (Submodule.mem_span_range_iff_exists_fun ℝ).1 h1
-  refine ⟨c, fun i ↦ ?_⟩
-  have h2 := LinearMap.congr_fun hc (Pi.single i 1)
-  simpa [LinearMap.sum_apply, Fintype.linearCombination_apply, Pi.single_apply] using h2.symm
-
 /-- Generalized iterative scaling for constraints with the coefficients 1/2. The steps are `f (s
 m)`, and `f (s m₀)` normalizes. The limit `u` of the iterates satisfies the constraints and is a
 limit of members `p n` of the log-linear family of the start: `log (p n / q₀)` is the sum over the
@@ -105,9 +88,12 @@ theorem exists_tendsto_halfCoef [Fintype K] [DecidableEq K] (f : K → ι → κ
           ∀ i, p n i = q₀ i * Real.exp (∑ a, (C a (f a i).1 + C a (f a i).2) / 2) := by
   obtain ⟨u, hu, hrow, hlim, p, hp, hpu, hw, hnorm⟩ := exists_tendsto h hq₀ hsum
   refine ⟨u, hu, hrow, hlim, p, hp, hpu, hnorm h₀, fun n ↦ ?_⟩
-  obtain ⟨c, hc⟩ := exists_eq_sum_of_orthogonal
-    (fun (r : Fin k × κ) ↦ halfCoef (f (s r.1)) r.2)
-    (fun i ↦ Real.log (p n i) - Real.log (q₀ i)) fun w hw' ↦ hw n w fun m r ↦ hw' (m, r)
+  obtain ⟨c, hc⟩ := Matrix.exists_vecMul_eq_of_mulVec_eq_zero
+    (fun (r : Fin k × κ) i ↦ halfCoef (f (s r.1)) r.2 i)
+    (fun i ↦ Real.log (p n i) - Real.log (q₀ i)) fun w hw' ↦ by
+      simpa only [dotProduct, mul_comm] using hw n w fun m r ↦ congrFun hw' (m, r)
+  replace hc : ∀ i, Real.log (p n i) - Real.log (q₀ i) =
+      ∑ r : Fin k × κ, c r * halfCoef (f (s r.1)) r.2 i := fun i ↦ (congrFun hc i).symm
   refine ⟨fun a r ↦ ∑ m, if a = s m then c (m, r) else 0, fun a ha ↦ ?_, fun i ↦ ?_⟩
   · funext r
     exact sum_eq_zero fun m _ ↦ ite_eq_right fun h1 ↦ ha ⟨m, h1.symm⟩

@@ -3,7 +3,6 @@ module
 public import Holland1981.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Order.Interval.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-! # A certificate for the estimates of the parameters for Sampson's data
 

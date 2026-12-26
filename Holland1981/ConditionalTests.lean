@@ -2,7 +2,6 @@ module
 
 public import Holland1981.Hypotheses
 public import Mathlib.Probability.Distributions.Gaussian.Real
-import Holland1981.Dyads
 import Holland1981.External.Lehmann1959.UnbiasedTests
 
 /-! # Sections 3.2 and 3.3: conditional tests
@@ -82,37 +81,11 @@ private theorem isUMPUnbiasedTest_of_density {Θ τ κ : Type*} [DecidableEq τ]
     obtain ⟨c, hc, ξ, hξ⟩ := hH' ϑ hϑ
     exact hξ ▸ h2 ψ ((hunb ψ).2 hψ) c hc ξ
 
-/-- `X_{++}` is the sum of the out-degrees and the sum of the in-degrees. -/
-private theorem sum_degrees (x : AdjMatrix g) :
-    ∑ i, (outDegree x i : ℝ) = edges x ∧ ∑ j, (inDegree x j : ℝ) = edges x := by
-  constructor
-  · simp [outDegree, edges]
-  · simp only [inDegree, edges, Nat.cast_sum]
-    exact sum_comm
-
 /-- The exponent of Eq. (8), with `θ` added to the parameters of the out-degrees. -/
 private theorem weight_eq_exp (π : Params g) (x : AdjMatrix g) :
     weight π x = Real.exp (π.ρ * mutuals x + (∑ i, (π.θ + π.α i) * outDegree x i +
       ∑ j, π.β j * inDegree x j)) := by
-  simp only [weight, add_mul, sum_add_distrib, ← mul_sum, (sum_degrees x).1, add_assoc]
-
-/-- The constraint `α_+ = β_+ = 0` excludes no distribution: subtract from `α` and from `β` their
-means, and add these to `θ`. The exponent of Eq. (8) does not change. -/
-private theorem exists_mem_H₃_weight (π : Params g) :
-    ∃ π' ∈ H₃ g, π'.ρ = π.ρ ∧ weight π' = weight π ∧
-      ((∀ j, π.β j = 0) → ∀ j, π'.β j = 0) := by
-  have hmean : ∀ v : Fin g → ℝ, ∑ i, (v i - (∑ i, v i) / g) = 0 := by
-    intro v
-    rcases Nat.eq_zero_or_pos g with rfl | hg
-    · simp
-    · have : (g : ℝ) ≠ 0 := by positivity
-      simp [sum_sub_distrib, mul_div_cancel₀, this]
-  refine ⟨⟨π.ρ, π.θ + (∑ i, π.α i) / g + (∑ j, π.β j) / g, fun i ↦ π.α i - (∑ i, π.α i) / g,
-    fun j ↦ π.β j - (∑ j, π.β j) / g⟩, ⟨hmean _, hmean _⟩, rfl, ?_, fun h j ↦ by simp [h]⟩
-  funext x
-  simp only [weight, sub_mul, sum_sub_distrib, ← mul_sum, sum_degrees]
-  congr 1
-  ring
+  simp only [weight, add_mul, sum_add_distrib, ← mul_sum, sum_cast_outDegree, add_assoc]
 
 /-- Two parameters with the same weights give the same `p₁` distribution. -/
 private theorem p1_congr {π π' : Params g} (h : weight π = weight π') : p1 π = p1 π' := by
@@ -141,9 +114,8 @@ theorem isUMPUnbiasedTest_mutuals {a : ℝ} (ha : a ∈ Set.Ioo 0 1) :
       External.Lehmann1959.density (fun _ ↦ 1) (fun x : AdjMatrix g ↦ (mutuals x : ℝ))
         (fun x i ↦ (outDegree x i : ℝ)) (c, ξ) := by
     intro c ξ
-    obtain ⟨π, hπ, hρ, hw, hβ⟩ := exists_mem_H₃_weight (g := g) ⟨c, 0, ξ, 0⟩
-    refine ⟨π, ⟨hπ, hβ fun _ ↦ rfl⟩, hρ, ?_⟩
-    simpa using (p1_congr hw).trans (hdens ⟨c, 0, ξ, 0⟩ fun _ ↦ rfl)
+    refine ⟨Params.centered ⟨c, 0, ξ, 0⟩, ⟨centered_mem_H₃ _, by simp [Params.centered]⟩, rfl, ?_⟩
+    simpa using (p1_congr (weight_centered _)).trans (hdens ⟨c, 0, ξ, 0⟩ fun _ ↦ rfl)
   refine isUMPUnbiasedTest_of_density he ?_ ?_ (fun ξ ↦ ?_) (fun c hc ξ ↦ ?_) ha
   · rintro π ⟨-, hρ, hβ⟩
     exact ⟨_, hρ ▸ hdens π hβ⟩
@@ -163,8 +135,8 @@ theorem p1_eq_of_outDegree_eq {π : Params g} (hπ : π ∈ H₀ g) {x y : AdjMa
 
 /-! ### Section 3.3 -/
 
-/-- **p. 43** (`holland1981:p1-conditional`): under the `p₁` distribution, given `M`, the out-degrees
-and the in-degrees, the adjacency matrices are equally likely. -/
+/-- **p. 43** (`holland1981:p1-conditional`): under the `p₁` distribution, given `M`, the
+out-degrees and the in-degrees, the adjacency matrices are equally likely. -/
 theorem p1_eq_of_statistics_eq (π : Params g) {x y : AdjMatrix g} (hM : mutuals x = mutuals y)
     (ho : outDegree x = outDegree y) (hi : inDegree x = inDegree y) : p1 π x = p1 π y := by
   have he : edges x = edges y := by
@@ -186,9 +158,8 @@ theorem range_p2_eq (c : ℝ) (u v : Fin g → ℝ) :
   ext f
   constructor
   · rintro ⟨δ, π, -, rfl⟩
-    obtain ⟨π', hπ', -, hw, -⟩ := exists_mem_H₃_weight (g := g)
-      ⟨π.ρ + δ * c, π.θ, fun i ↦ π.α i + δ * u i, fun j ↦ π.β j + δ * v j⟩
-    refine ⟨π', hπ', (p1_congr hw).symm ▸ ?_⟩
+    refine ⟨Params.centered ⟨π.ρ + δ * c, π.θ, fun i ↦ π.α i + δ * u i, fun j ↦ π.β j + δ * v j⟩,
+      centered_mem_H₃ _, (p1_congr (weight_centered _)).symm ▸ ?_⟩
     have h : ∀ x : AdjMatrix g, Real.exp (δ * (c * mutuals x + ∑ i, u i * outDegree x i +
         ∑ j, v j * inDegree x j)) * weight π x =
         weight ⟨π.ρ + δ * c, π.θ, fun i ↦ π.α i + δ * u i, fun j ↦ π.β j + δ * v j⟩ x := by
@@ -230,13 +201,11 @@ theorem isUMPUnbiasedTest_p2 (Z : AdjMatrix g → ℝ) {a : ℝ} (ha : a ∈ Set
       External.Lehmann1959.density (fun _ ↦ 1) Z (fun x ↦ e (mutuals x, outDegree x, inDegree x))
         (δ, ξ) := by
     intro δ ξ
-    obtain ⟨π, hπ, -, hw, -⟩ := exists_mem_H₃_weight (g := g)
-      ⟨ξ (.inl ()), 0, fun i ↦ ξ (.inr (.inl i)), fun j ↦ ξ (.inr (.inr j))⟩
-    refine ⟨π, hπ, ?_⟩
-    have h : p2 Z δ π = p2 Z δ
-        ⟨ξ (.inl ()), 0, fun i ↦ ξ (.inr (.inl i)), fun j ↦ ξ (.inr (.inr j))⟩ := by
+    refine ⟨Params.centered ⟨ξ (.inl ()), 0, fun i ↦ ξ (.inr (.inl i)), fun j ↦ ξ (.inr (.inr j))⟩,
+      centered_mem_H₃ _, ?_⟩
+    have h (π : Params g) : p2 Z δ π.centered = p2 Z δ π := by
       funext x
-      simp only [p2, hw]
+      simp only [p2, weight_centered]
     rw [h, hdens]
     congr 2
     funext k

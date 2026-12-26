@@ -1,13 +1,13 @@
 module
 
 public import Holland1981.P1
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
+import Holland1981.Basic.Probability.Independence
 
 /-! # Section 2.1: interpretation of the parameters, and Table 1
 
 The distributions on `G` that result from setting some of the parameters of `p₁` to zero or from
-letting `ρ` tend to `∞` or to `-∞`, and the limits of the degrees as `α_i` or `β_j` tends to `∞` or to
-`-∞`. -/
+letting `ρ` tend to `∞` or to `-∞`, and the limits of the degrees as `α_i` or `β_j` tends to `∞`
+or to `-∞`. -/
 
 @[expose] public section
 
@@ -28,51 +28,18 @@ noncomputable def logit (p : ℝ) : ℝ := Real.log (p / (1 - p))
 
 /-! ### Independent entries -/
 
-/-- `e^s / (1 + e^s)` is the logistic function. -/
-private theorem exp_div_one_add_exp (s : ℝ) : Real.exp s / (1 + Real.exp s) = Real.sigmoid s := by
-  rw [Real.sigmoid_def, Real.exp_neg]
-  field_simp
-  ring
-
-/-- The logistic function is the inverse of the logit. -/
-private theorem sigmoid_logit {p : ℝ} (hp : p ∈ Set.Ioo 0 1) : Real.sigmoid (logit p) = p := by
-  obtain ⟨h0, h1⟩ := hp
-  have h2 : 0 < 1 - p := by linarith
-  rw [← exp_div_one_add_exp, logit, Real.exp_log (by positivity)]
-  field_simp
-  ring
-
-/-- For `ρ = 0` the probabilities of a dyad are products of the probabilities of its two entries. -/
-private theorem cell_of_rho_zero (θ : ℝ) (α β : Fin g → ℝ) {i j : Fin g} (hij : i ≠ j)
-    (k l : Bool) : (tables ⟨0, θ, α, β⟩).cell i j k l =
-      (if k = true then Real.sigmoid (θ + α i + β j) else 1 - Real.sigmoid (θ + α i + β j)) *
-        if l = true then Real.sigmoid (θ + α j + β i) else 1 - Real.sigmoid (θ + α j + β i) := by
-  have h : 0 + 2 * θ + α i + α j + β i + β j = (θ + α i + β j) + (θ + α j + β i) := by ring
-  have hk : kappa ⟨0, θ, α, β⟩ i j =
-      (1 + Real.exp (θ + α i + β j)) * (1 + Real.exp (θ + α j + β i)) := by
-    simp only [kappa]
-    rw [h, Real.exp_add (θ + α i + β j)]
-    ring
-  cases k <;> cases l <;>
-    simp only [Tables.cell, tables, ite_eq_right hij, ite_eq_right hij.symm, kappa_comm _ j i, hk,
-      h, ← exp_div_one_add_exp, ite_true, Bool.false_eq_true, ite_false] <;>
-    simp only [Real.exp_add] <;> field_simp <;> ring
-
 /-- For `ρ = 0` the `p₁` distribution is a product over the entries of the adjacency matrix. -/
 private theorem p1_of_rho_zero (θ : ℝ) (α β : Fin g → ℝ) (x : AdjMatrix g) :
     p1 ⟨0, θ, α, β⟩ x = ∏ i, ∏ j with j ≠ i, if x.1 i j = true then
       Real.sigmoid (θ + α i + β j) else 1 - Real.sigmoid (θ + α i + β j) := by
-  rw [p1_eq_dyadProb, dyadProb_eq_prod, prod_ne_eq_prod_lt]
-  exact prod_lt_congr fun i j hij ↦ cell_of_rho_zero θ α β hij.ne _ _
+  rw [p1_eq_dyadProb]
+  exact dyadProb_eq_prod_ne (p := fun i j ↦ Real.sigmoid (θ + α i + β j))
+    (q := fun i j ↦ 1 - Real.sigmoid (θ + α i + β j)) (fun _ _ ↦ tables_of_rho_eq_zero rfl) x
 
 /-- For `ρ = 0` the probability that `X_ij = 1` is the logistic function of `θ + α_i + β_j`. -/
 private theorem expect_entry_of_rho_zero (θ : ℝ) (α β : Fin g → ℝ) {i j : Fin g} (hij : i ≠ j) :
     expect ⟨0, θ, α, β⟩ (fun x ↦ (entry x i j : ℝ)) = Real.sigmoid (θ + α i + β j) := by
-  have h1 := cell_of_rho_zero θ α β hij true true
-  have h2 := cell_of_rho_zero θ α β hij true false
-  simp only [Tables.cell, ite_true, Bool.false_eq_true, ite_false] at h1 h2
-  rw [expect_entry, h1, h2]
-  ring
+  rw [expect_entry, tables_m_add_a_of_rho_eq_zero rfl hij]
 
 /-- The product over the ordered pairs of distinct nodes, as a product over a type of pairs. -/
 private theorem prod_ne_eq_prod_subtype (f : Fin g → Fin g → ℝ) :
@@ -110,7 +77,7 @@ private theorem hasTies_iff_p1 [IsProbabilityMeasure P] (hX : Measurable X) {p :
     (h : ∀ i j, i ≠ j → logit (p i j) = θ + α i + β j) :
     HasTies X P p ↔ ∀ x, P.real {ω | X ω = x} = p1 ⟨0, θ, α, β⟩ x := by
   have hs : ∀ i j, i ≠ j → Real.sigmoid (θ + α i + β j) = p i j := fun i j hij ↦ by
-    rw [← h i j hij, sigmoid_logit (hp i j hij)]
+    rw [← h i j hij, logit, Real.sigmoid_log_div_one_sub (hp i j hij).1 (hp i j hij).2]
   have hlaw : ∀ x, p1 ⟨0, θ, α, β⟩ x = ∏ e : {e : Fin g × Fin g // e.1 ≠ e.2},
       if x.1 e.1.1 e.1.2 = true then p e.1.1 e.1.2 else 1 - p e.1.1 e.1.2 := fun x ↦ by
     rw [p1_of_rho_zero, ← prod_ne_eq_prod_subtype fun i j ↦
@@ -537,10 +504,9 @@ theorem expect_edges_strictMono (hg : 2 ≤ g) :
       ∀ ρ α β, StrictMono fun θ ↦ expect (⟨ρ, θ, α, β⟩ : Params g) fun x ↦ (edges x : ℝ) := by
   constructor
   · intro θ
-    have h : ∀ x : AdjMatrix g, (edges x : ℝ) = ∑ i, (outDegree x i : ℝ) := fun x ↦ by
-      simp only [edges, outDegree, Nat.cast_sum]
-    simp only [h, expect_sum, expect_outDegree_of_rho_zero, exp_div_one_add_exp, Pi.zero_apply,
-      add_zero, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, mul_assoc]
+    simp only [← sum_cast_outDegree, expect_sum, expect_outDegree_of_rho_zero,
+      ← Real.sigmoid_eq_exp_div, Pi.zero_apply, add_zero, sum_const, card_univ, Fintype.card_fin,
+      nsmul_eq_mul, mul_assoc]
   · intro ρ α β θ θ' hθ
     have h : ∀ θ, expect (⟨ρ, θ, α, β⟩ : Params g) (fun x ↦ (edges x : ℝ)) =
         ∑ e : {e : Fin g × Fin g // e.1 < e.2},
@@ -567,7 +533,7 @@ theorem expect_outDegree_rows (hg : 2 ≤ g) (θ : ℝ) (α : Fin g → ℝ) (i 
   have hg' : (0 : ℝ) < g - 1 := by
     have : (2 : ℝ) ≤ g := by exact_mod_cast hg
     linarith
-  refine ⟨by rw [expect_outDegree_of_rho_zero, exp_div_one_add_exp], fun s s' hs ↦ ?_⟩
+  refine ⟨by rw [expect_outDegree_of_rho_zero, ← Real.sigmoid_eq_exp_div], fun s s' hs ↦ ?_⟩
   simp only [expect_outDegree_of_rho_zero, Function.update_self]
   exact mul_lt_mul_of_pos_left (Real.sigmoid_strictMono (by linarith)) hg'
 
@@ -608,7 +574,7 @@ theorem expect_inDegree_columns (hg : 2 ≤ g) (θ : ℝ) (β : Fin g → ℝ) (
   have hg' : (0 : ℝ) < g - 1 := by
     have : (2 : ℝ) ≤ g := by exact_mod_cast hg
     linarith
-  refine ⟨by rw [expect_inDegree_of_rho_zero, exp_div_one_add_exp], fun s s' hs ↦ ?_⟩
+  refine ⟨by rw [expect_inDegree_of_rho_zero, ← Real.sigmoid_eq_exp_div], fun s s' hs ↦ ?_⟩
   simp only [expect_inDegree_of_rho_zero, Function.update_self]
   exact mul_lt_mul_of_pos_left (Real.sigmoid_strictMono (by linarith)) hg'
 

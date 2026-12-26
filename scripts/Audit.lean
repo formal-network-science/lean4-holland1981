@@ -24,9 +24,12 @@ import all NetworkScience.Multigraph.Directed
 import all NetworkScience.Partition.Basic
 import all NetSciStatistics
 import all Holland1981.Basic.Analysis.GeneralizedIterativeScaling
+import all Holland1981.Basic.Analysis.Sigmoid
+import all Holland1981.Basic.LinearAlgebra.RowSpace
 import all Holland1981.Basic.Probability.ChiSquared
 import all Holland1981.Basic.Probability.ChiSquaredOne
 import all Holland1981.Basic.Probability.ExponentialFamily
+import all Holland1981.Basic.Probability.Independence
 import all Holland1981.Bivariate
 import all Holland1981.Bivariate.Artifact
 import all Holland1981.ClosedForms

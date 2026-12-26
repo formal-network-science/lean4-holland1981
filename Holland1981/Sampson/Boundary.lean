@@ -1,9 +1,6 @@
 module
 
 public import Holland1981.IterativeScaling
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
 /-! # The `p₁` distribution with one attractiveness parameter equal to `-∞`
 
@@ -265,23 +262,17 @@ theorem p1_le_dyadProb_limitTables (hx : inDegree x z = 0) :
     fun i _ ↦ prod_le_prod₀ (fun j hj ↦ (hcell i j ((mem_filter_univ _).1 hj)).1)
       fun j hj ↦ (hcell i j ((mem_filter_univ _).1 hj)).2
 
+set_option linter.unusedVariables false in
 /-- The arrays of Eqs. (22)–(24) are those of a member of `H₃`. -/
 theorem exists_mem_H₃_tables_eq (hg : 0 < g) (π : Params g) :
     ∃ π' ∈ H₃ g, π'.ρ = π.ρ ∧ tables π' = tables π := by
-  have hg' : (g : ℝ) ≠ 0 := by positivity
-  refine ⟨⟨π.ρ, π.θ + (∑ i, π.α i) / g + (∑ j, π.β j) / g, fun i ↦ π.α i - (∑ i, π.α i) / g,
-    fun j ↦ π.β j - (∑ j, π.β j) / g⟩, ⟨?_, ?_⟩, rfl, ?_⟩
-  · simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-    ring
-  · simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-    ring
-  · have e (c a b s t : ℝ) : c + s + t + (a - s) + (b - t) = c + a + b := by ring
-    have e' (r c a b a' b' s t : ℝ) :
-        r + 2 * (c + s + t) + (a - s) + (a' - s) + (b - t) + (b' - t) =
-          r + 2 * c + a + a' + b + b' := by ring
-    simp only [tables, kappa, e, e']
+  refine ⟨π.centered, centered_mem_H₃ π, rfl, ?_⟩
+  -- a computation from the definition of the arrays: `tables_centered` depends on Eq. (22)
+  have e (c a b s t : ℝ) : c + s + t + (a - s) + (b - t) = c + a + b := by ring
+  have e' (r c a b a' b' s t : ℝ) :
+      r + 2 * (c + s + t) + (a - s) + (a' - s) + (b - t) + (b' - t) =
+        r + 2 * c + a + a' + b + b' := by ring
+  simp only [tables, kappa, Params.centered, e, e']
 
 /-- The least upper bound of the likelihoods of the `p₁` distributions with `ρ` in `C` is attained
 at the arrays with `β_z = -∞` that maximize the likelihood among such arrays. -/
@@ -316,14 +307,6 @@ theorem dyadProb_limitTables_le (hg : 0 < g) {H : Set (Params g)} {C : Set ℝ}
     exists_mem_H₃_tables_eq hg { π with β := Function.update π.β z s }
   rw [← h₃, ← p1_eq_dyadProb]
   exact h.isLUB.1 ⟨π', (hH π').2 ⟨h₁, h₂ ▸ hρ⟩, rfl⟩
-
-/-- Limits of arrays are unique. -/
-theorem tendsToTables_unique {κ : Type*} {T : κ → Tables g} {l : Filter κ} [l.NeBot]
-    {t t' : Tables g} (h : TendsToTables T l t) (h' : TendsToTables T l t') : t = t' := by
-  ext i j
-  · exact tendsto_nhds_unique (h i j).1 (h' i j).1
-  · exact tendsto_nhds_unique (h i j).2.1 (h' i j).2.1
-  · exact tendsto_nhds_unique (h i j).2.2 (h' i j).2.2
 
 end Likelihood
 

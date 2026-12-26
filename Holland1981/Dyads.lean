@@ -1,5 +1,6 @@
 module
 
+public import Holland1981.Basic.Analysis.Sigmoid
 public import Holland1981.Defs
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -48,15 +49,64 @@ theorem prod_lt_eq_prod_subtype [CommMonoid M] (f : Fin g → Fin g → M) :
 
 /-- Two products over the pairs `i < j` agree when their factors do. -/
 @[to_additive /-- Two sums over the pairs `i < j` agree when their terms do. -/]
-theorem prod_lt_congr [CommMonoid M] {f f' : Fin g → Fin g → M} (h : ∀ i j, i < j → f i j = f' i j) :
+theorem prod_lt_congr [CommMonoid M] {f f' : Fin g → Fin g → M}
+    (h : ∀ i j, i < j → f i j = f' i j) :
     ∏ i, ∏ j with i < j, f i j = ∏ i, ∏ j with i < j, f' i j :=
   prod_congr rfl fun i _ ↦ prod_congr rfl fun j hj ↦ h i j (by simpa using hj)
 
 /-- Two products over the ordered pairs of distinct nodes agree when their factors do. -/
 @[to_additive /-- Two sums over the ordered pairs of distinct nodes agree when their terms do. -/]
-theorem prod_ne_congr [CommMonoid M] {f f' : Fin g → Fin g → M} (h : ∀ i j, i ≠ j → f i j = f' i j) :
+theorem prod_ne_congr [CommMonoid M] {f f' : Fin g → Fin g → M}
+    (h : ∀ i j, i ≠ j → f i j = f' i j) :
     ∏ i, ∏ j with j ≠ i, f i j = ∏ i, ∏ j with j ≠ i, f' i j :=
-  prod_congr rfl fun i _ ↦ prod_congr rfl fun j hj ↦ h i j (by simpa using Ne.symm (by simpa using hj))
+  prod_congr rfl fun i _ ↦ prod_congr rfl fun j hj ↦
+    h i j (by simpa using Ne.symm (by simpa using hj))
+
+/-- There are `g (g - 1)` ordered pairs of distinct nodes. -/
+theorem sum_ne_one_eq (g : ℕ) : ∑ i : Fin g, ∑ j with j ≠ i, (1 : ℝ) = g * (g - 1) := by
+  rcases g with _ | g
+  · simp
+  · simp [filter_ne']
+
+/-- There are `(g choose 2)` pairs `i < j`. -/
+theorem sum_lt_one (g : ℕ) : ∑ i : Fin g, ∑ j with i < j, 1 = g.choose 2 := by
+  have h := sum_ne_eq_sum_lt fun _ _ : Fin g ↦ 1
+  have h1 : ∀ i : Fin g, ∑ j with j ≠ i, 1 = g - 1 := fun i ↦ by
+    rw [← card_eq_sum_ones, filter_ne', card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
+  simp only [h1, sum_const (b := g - 1), card_univ, Fintype.card_fin, smul_eq_mul,
+    sum_add_distrib] at h
+  rw [Nat.choose_two_right]
+  omega
+
+/-! ### The degrees and the number of edges -/
+
+/-- `X_ii = 0`. -/
+theorem entry_self (x : AdjMatrix g) (i : Fin g) : entry x i i = 0 := by
+  simp [entry, x.2]
+
+/-- The in-degrees add up to the number of edges. -/
+theorem sum_inDegree (x : AdjMatrix g) : ∑ j, inDegree x j = edges x :=
+  sum_comm
+
+/-- The out-degrees add up to the number of edges. -/
+theorem sum_outDegree (x : AdjMatrix g) : ∑ i, outDegree x i = edges x :=
+  rfl
+
+/-- The in-degrees add up to the number of edges, as real numbers. -/
+theorem sum_cast_inDegree (x : AdjMatrix g) : ∑ j, (inDegree x j : ℝ) = edges x := by
+  rw [← sum_inDegree, Nat.cast_sum]
+
+/-- The out-degrees add up to the number of edges, as real numbers. -/
+theorem sum_cast_outDegree (x : AdjMatrix g) : ∑ i, (outDegree x i : ℝ) = edges x := by
+  rw [← sum_outDegree, Nat.cast_sum]
+
+/-- `X_{++}` as a sum over the dyads. -/
+theorem edges_eq_sum_lt (x : AdjMatrix g) :
+    edges x = ∑ i, ∑ j with i < j, (entry x i j + entry x j i) := by
+  rw [← sum_ne_eq_sum_lt, edges]
+  refine sum_congr rfl fun i _ ↦ (sum_filter_of_ne fun j _ hj ↦ ?_).symm
+  rintro rfl
+  exact hj (entry_self x j)
 
 /-! ### Sums over arrays -/
 
@@ -85,7 +135,8 @@ variable [CommSemiring R] [Fintype α]
 dyads of the sums over the values of one dyad. -/
 theorem sum_prod_dyads (c : α) [Fintype {x : Fin g → Fin g → α // ∀ i, x i i = c}]
     (f : Fin g → Fin g → α → α → R) :
-    ∑ y : {x : Fin g → Fin g → α // ∀ i, x i i = c}, ∏ i, ∏ j with i < j, f i j (y.1 i j) (y.1 j i) =
+    ∑ y : {x : Fin g → Fin g → α // ∀ i, x i i = c},
+        ∏ i, ∏ j with i < j, f i j (y.1 i j) (y.1 j i) =
       ∏ i, ∏ j with i < j, ∑ p : α × α, f i j p.1 p.2 := by
   classical
   rw [prod_lt_eq_prod_subtype, Fintype.prod_sum]
@@ -167,6 +218,30 @@ theorem sum_dyadProb_mul {t : Tables g}
   intro i j hij
   simpa [ht i j hij] using t.sum_cell i j fun _ _ ↦ 1
 
+/-- `P(X_ij = 1) = m_ij + a_ij` when the dyads are independent. -/
+theorem IsDyadLaw.sum_dyadProb_mul_entry {t : Tables g} (ht : IsDyadLaw t) (i j : Fin g) :
+    ∑ y, dyadProb t y * (entry y i j : ℝ) = t.m i j + t.a i j := by
+  have h1 : ∀ i j : Fin g, i < j → t.m i j + t.a i j + t.a j i + t.n i j = 1 := fun i j hij ↦
+    ht.sum_eq_one i j hij.ne
+  rcases lt_trichotomy i j with h | rfl | h
+  · simpa [entry] using sum_dyadProb_mul h1 h fun k _ ↦ (k.toNat : ℝ)
+  · simp [entry_self, ht.diag]
+  · rw [ht.m_comm]
+    simpa [entry] using sum_dyadProb_mul h1 h fun _ l ↦ (l.toNat : ℝ)
+
+/-- When `m_ij = p_ij p_ji`, `a_ij = p_ij q_ji` and `n_ij = q_ij q_ji`, the probability of `x` is a
+product over the ordered pairs of distinct nodes. -/
+theorem dyadProb_eq_prod_ne {t : Tables g} {p q : Fin g → Fin g → ℝ}
+    (ht : ∀ i j, i ≠ j → t.m i j = p i j * p j i ∧ t.a i j = p i j * q j i ∧
+      t.n i j = q i j * q j i) (x : AdjMatrix g) :
+    dyadProb t x = ∏ i, ∏ j with j ≠ i, if x.1 i j then p i j else q i j := by
+  rw [dyadProb_eq_prod, prod_ne_eq_prod_lt]
+  refine prod_lt_congr fun i j hij ↦ ?_
+  obtain ⟨h1, h2, h3⟩ := ht i j hij.ne
+  obtain ⟨-, h4, -⟩ := ht j i hij.ne'
+  cases x.1 i j <;> cases x.1 j i <;> simp only [Tables.cell, h1, h2, h3, h4, ite_true,
+    Bool.false_eq_true, ite_false, mul_comm]
+
 /-! ### The `p₁` distribution as a product over the dyads -/
 
 /-- `k_ij` is positive. -/
@@ -226,6 +301,47 @@ theorem tables_odds (π : Params g) {i j : Fin g} (hij : i ≠ j) :
   simp only [tables, ite_eq_right hij]
   field_simp
 
+/-- For `ρ = 0` the entries `X_ij` and `X_ji` are independent, and `θ + α_i + β_j` is the logarithm
+of the odds of `X_ij = 1`. -/
+theorem tables_of_rho_eq_zero {π : Params g} (hπ : π.ρ = 0) {i j : Fin g} (hij : i ≠ j) :
+    (tables π).m i j = Real.sigmoid (π.θ + π.α i + π.β j) * Real.sigmoid (π.θ + π.α j + π.β i) ∧
+      (tables π).a i j =
+        Real.sigmoid (π.θ + π.α i + π.β j) * (1 - Real.sigmoid (π.θ + π.α j + π.β i)) ∧
+      (tables π).n i j =
+        (1 - Real.sigmoid (π.θ + π.α i + π.β j)) * (1 - Real.sigmoid (π.θ + π.α j + π.β i)) := by
+  have h1 : Real.exp (π.ρ + 2 * π.θ + π.α i + π.α j + π.β i + π.β j) =
+      Real.exp (π.θ + π.α i + π.β j) * Real.exp (π.θ + π.α j + π.β i) := by
+    rw [← Real.exp_add, hπ]
+    ring_nf
+  have h2 : kappa π i j = (1 + Real.exp (π.θ + π.α i + π.β j)) *
+      (1 + Real.exp (π.θ + π.α j + π.β i)) := by
+    rw [kappa, h1]
+    ring
+  simp only [tables, ite_eq_right hij, h1, h2, Real.one_sub_sigmoid]
+  simp only [Real.sigmoid_eq_exp_div, div_mul_div_comm, mul_one, and_self]
+
+/-- For `ρ = 0` the probability that `X_ij = 1` is `e^u / (1 + e^u)` for `u = θ + α_i + β_j`. -/
+theorem tables_m_add_a_of_rho_eq_zero {π : Params g} (hπ : π.ρ = 0) {i j : Fin g} (hij : i ≠ j) :
+    (tables π).m i j + (tables π).a i j = Real.sigmoid (π.θ + π.α i + π.β j) := by
+  obtain ⟨h1, h2, -⟩ := tables_of_rho_eq_zero hπ hij
+  rw [h1, h2]
+  ring
+
+/-- `P(X_ij = 1)` in the `p₁` distribution, for `i ≠ j`, as a function of the reciprocity factor
+`r = e^ρ` and of the factors `u = e^(θ + α_i + β_j)` and `v = e^(θ + α_j + β_i)` of the ties from
+`i` to `j` and from `j` to `i`. -/
+noncomputable def tieProb (r u v : ℝ) : ℝ := (u + r * u * v) / (1 + u + v + r * u * v)
+
+/-- `P(X_ij = 1) = m_ij + a_ij`, in terms of the factors of the ties. -/
+theorem tables_m_add_a (π : Params g) {i j : Fin g} (hij : i ≠ j) :
+    (tables π).m i j + (tables π).a i j =
+      tieProb (Real.exp π.ρ) (Real.exp (π.θ + π.α i + π.β j)) (Real.exp (π.θ + π.α j + π.β i)) := by
+  have h : π.ρ + 2 * π.θ + π.α i + π.α j + π.β i + π.β j =
+    π.ρ + (π.θ + π.α i + π.β j) + (π.θ + π.α j + π.β i) := by ring
+  simp only [tables, ite_eq_right hij, ← add_div, kappa, tieProb, h, Real.exp_add π.ρ,
+    Real.exp_add (π.ρ + _)]
+  rw [add_comm]
+
 /-- A sum over all the pairs of nodes of a multiple of `x_ij` is over the pairs of distinct nodes,
 since `x_ii = 0`. -/
 theorem sum_mul_entry_eq (c : Fin g → Fin g → ℝ) (x : AdjMatrix g) :
@@ -251,7 +367,8 @@ theorem weight_eq_prod (π : Params g) (x : AdjMatrix g) :
   simp only [← sum_add_distrib, Real.exp_sum]
   refine prod_lt_congr fun i j hij ↦ ?_
   have hk := kappa_pos π i j
-  simp only [entry, Tables.cell, tables, ite_eq_right hij.ne, ite_eq_right hij.ne', kappa_comm π j i]
+  simp only [entry, Tables.cell, tables, ite_eq_right hij.ne, ite_eq_right hij.ne',
+    kappa_comm π j i]
   cases x.1 i j <;> cases x.1 j i <;> simp only [Bool.toNat_true, Bool.toNat_false, Nat.cast_one,
     Nat.cast_zero, mul_one, mul_zero, add_zero, zero_add, Real.exp_zero, mul_div_cancel₀ _ hk.ne']
   congr 1
@@ -309,10 +426,7 @@ theorem expect_entry_mul (π : Params g) (i j : Fin g) :
 /-- `P(X_ij = 1) = m_ij + a_ij` under the `p₁` distribution. -/
 theorem expect_entry (π : Params g) (i j : Fin g) :
     expect π (fun x ↦ (entry x i j : ℝ)) = (tables π).m i j + (tables π).a i j := by
-  rcases lt_trichotomy i j with h | rfl | h
-  · simpa [entry] using expect_dyad π h fun k _ ↦ (k.toNat : ℝ)
-  · simp [expect, entry, tables, fun x : AdjMatrix g ↦ x.2 i]
-  · rw [(isDyadLaw_tables π).m_comm]
-    simpa [entry] using expect_dyad π h fun _ l ↦ (l.toNat : ℝ)
+  simp only [expect, p1_eq_dyadProb]
+  exact (isDyadLaw_tables π).sum_dyadProb_mul_entry i j
 
 end Holland1981

@@ -2,10 +2,6 @@ module
 
 public import Holland1981.Sampson.Boundary
 public import Holland1981.Sampson.Certificate
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FinCases
-import Mathlib.Topology.MetricSpace.ProperSpace.Lemmas
 
 /-! # The maximum of the likelihood for Sampson's data
 

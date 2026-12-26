@@ -1,17 +1,14 @@
 module
 
 public import Holland1981.IterativeScaling.Limits
-import Mathlib.Analysis.Calculus.Deriv.Add
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Calculus.LocalExtr.Basic
-import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! # The likelihood at the limits of the arrays
 
 Let `t` be a limit of arrays of a submodel. If `t` has the observed values of the statistics of the
 submodel, the likelihood of a member of the submodel is at most that of `t`, by Gibbs' inequality.
 Conversely, if `t` attains the least upper bound of the likelihood, the derivatives of the
-likelihood in the directions of the submodel vanish at `t`, and these are the likelihood equations. -/
+likelihood in the directions of the submodel vanish at `t`, and these are the likelihood
+equations. -/
 
 @[expose] public section
 
@@ -104,20 +101,15 @@ theorem log_p1 (π : Params g) (x : AdjMatrix g) :
   rw [(isDyadLaw_observed x).sum_log_tables_mul, p1, normalizer, sum_weight, weight,
     Real.log_mul (Real.exp_pos _).ne' (inv_ne_zero h2.ne'), Real.log_inv, h1, Real.log_exp,
     ← h3.mutuals_eq trivial]
-  simp only [← h3.outDegree_eq, ← h3.inDegree_eq trivial, add_mul, sum_add_distrib, ← mul_sum]
-  have h4 : (edges x : ℝ) = ∑ i, (outDegree x i : ℝ) := by
-    simp only [edges, outDegree, Nat.cast_sum]
-  rw [h4]
+  simp only [← h3.outDegree_eq, ← h3.inDegree_eq trivial, add_mul, sum_add_distrib, ← mul_sum,
+    sum_cast_outDegree]
   ring
 
 /-! ### Limits of members of a submodel -/
 
 /-- The arrays of members of a submodel converge to `t`. -/
 def IsLimitOf (B R : Prop) (π : ℕ → Params g) (t : Tables g) : Prop :=
-  (∀ n, π n ∈ submodel g B R) ∧
-    ∀ i j, Tendsto (fun n ↦ (tables (π n)).m i j) atTop (𝓝 (t.m i j)) ∧
-      Tendsto (fun n ↦ (tables (π n)).a i j) atTop (𝓝 (t.a i j)) ∧
-      Tendsto (fun n ↦ (tables (π n)).n i j) atTop (𝓝 (t.n i j))
+  (∀ n, π n ∈ submodel g B R) ∧ TendsToTables (fun n ↦ tables (π n)) atTop t
 
 variable {π : ℕ → Params g}
 
@@ -195,7 +187,7 @@ theorem IsLimitOf.unique {π' : ℕ → Params g} (h : IsLimitOf B R π t) (h' :
     simp only [h2, sub_mul, sum_sub_distrib, sub_eq_zero]
     simpa only [mul_comm] using hx.sum_log_tables_mul_eq hx' ht ht' hπ
   have h2 : t.cells = t'.cells := GeneralizedIterativeScaling.eq_of_tendsto
-    (q₀ := fun c ↦ c.2.base) (by rw [ht.sum_cells, ht'.sum_cells])
+    (q₀ := fun c ↦ c.2.base)
     (fun n c ↦ cells_tables_pos (π n) c) (fun n c ↦ cells_tables_pos (π' n) c)
     ((tendsto_cells_iff (fun n ↦ (isDyadLaw_tables _).isSymm) ht.isSymm).2 h.2)
     ((tendsto_cells_iff (fun n ↦ (isDyadLaw_tables _).isSymm) ht'.isSymm).2 h'.2)
@@ -272,17 +264,6 @@ theorem IsLimitOf.sum_dyadProb_mul_eq (h : IsLimitOf B R π t)
   have h4 := IsLocalMin.hasDerivAt_eq_zero (Eventually.of_forall h2) h3
   simp only [mul_sub, sum_sub_distrib, ← sum_mul, hsum, one_mul] at h4
   exact sub_eq_zero.1 h4
-
-/-- The mean of `X_ij` when the dyads are independent. -/
-theorem IsDyadLaw.sum_dyadProb_mul_entry (ht : IsDyadLaw t) (i j : Fin g) :
-    ∑ y, dyadProb t y * (entry y i j : ℝ) = t.m i j + t.a i j := by
-  have h1 : ∀ i j : Fin g, i < j → t.m i j + t.a i j + t.a j i + t.n i j = 1 := fun i j hij ↦
-    ht.sum_eq_one i j hij.ne
-  rcases lt_trichotomy i j with h | rfl | h
-  · simpa [entry] using sum_dyadProb_mul h1 h fun k _ ↦ (k.toNat : ℝ)
-  · simp [entry_self, ht.diag]
-  · rw [ht.m_comm]
-    simpa [entry] using sum_dyadProb_mul h1 h fun _ l ↦ (l.toNat : ℝ)
 
 /-- The likelihood equations hold at a limit of members of the submodel that gives `x` the least
 upper bound of the likelihood. -/

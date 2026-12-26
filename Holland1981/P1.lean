@@ -158,24 +158,43 @@ theorem exists_p1_eq_two {t : Tables 2} (ht : IsDyadLaw t) (hpos : t.IsPositive)
   · fin_cases i <;> fin_cases j <;> simp_all
   · fin_cases i <;> fin_cases j <;> simp_all [u, v] <;> ring
 
+/-- The parameters with `α_+ = β_+ = 0` and the same distribution: the means of `{α_i}` and `{β_j}`
+are subtracted from them and added to `θ`. -/
+noncomputable def Params.centered (π : Params g) : Params g where
+  ρ := π.ρ
+  θ := π.θ + (∑ i, π.α i) / g + (∑ j, π.β j) / g
+  α i := π.α i - (∑ i, π.α i) / g
+  β j := π.β j - (∑ j, π.β j) / g
+
+/-- The parameters `π.centered` satisfy the constraint `α_+ = β_+ = 0`. -/
+theorem centered_mem_H₃ (π : Params g) : π.centered ∈ H₃ g := by
+  have h : ∀ c : Fin g → ℝ, ∑ i, (c i - (∑ i, c i) / g) = 0 := by
+    intro c
+    rcases Nat.eq_zero_or_pos g with rfl | hg
+    · simp
+    · have : (g : ℝ) ≠ 0 := by positivity
+      rw [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul,
+        mul_div_cancel₀ _ this, sub_self]
+  exact ⟨h _, h _⟩
+
+/-- The constraint `α_+ = β_+ = 0` does not restrict the arrays. -/
+theorem tables_centered (π : Params g) : tables π.centered = tables π :=
+  tables_congr rfl fun i j _ ↦ by simp only [Params.centered]; ring
+
+/-- The constraint `α_+ = β_+ = 0` does not restrict the exponent of Eq. (8). -/
+theorem weight_centered (π : Params g) : weight π.centered = weight π := by
+  funext x
+  simp only [weight, Params.centered, sub_mul, sum_sub_distrib, ← mul_sum, sum_cast_outDegree,
+    sum_cast_inDegree]
+  congr 1
+  ring
+
+set_option linter.unusedVariables false in
 /-- **p. 36, after Eq. (8)** (`holland1981:constraint`): the constraint `α_+ = β_+ = 0` excludes no
 distribution. -/
 theorem exists_mem_H₃ (hg : 0 < g) (π : Params g) : ∃ π' ∈ H₃ g, π'.ρ = π.ρ ∧ p1 π' = p1 π := by
-  have hg' : (g : ℝ) ≠ 0 := by exact_mod_cast hg.ne'
-  let a := (∑ i, π.α i) / g
-  let b := (∑ j, π.β j) / g
-  refine ⟨⟨π.ρ, π.θ + a + b, fun i ↦ π.α i - a, fun j ↦ π.β j - b⟩, ⟨?_, ?_⟩, rfl, ?_⟩
-  · simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, a]
-    field_simp
-    ring
-  · simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, b]
-    field_simp
-    ring
-  · funext x
-    rw [p1_eq_dyadProb, p1_eq_dyadProb]
-    congr 1
-    refine tables_congr rfl fun i j _ ↦ ?_
-    ring
+  refine ⟨π.centered, centered_mem_H₃ π, rfl, funext fun x ↦ ?_⟩
+  rw [p1_eq_dyadProb, p1_eq_dyadProb, tables_centered]
 
 /-- **p. 36, after Eq. (8)** (`holland1981:identifying`): the constraint `α_+ = β_+ = 0` identifies
 the parameters, for digraphs with at least three nodes. -/

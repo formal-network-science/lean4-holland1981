@@ -16,8 +16,8 @@ positive. Without this hypothesis the iterates still converge to a solution of t
 which is a limit of members of the log-linear family of the start, and some of its entries may be
 zero.
 
-A set of constraints is a matrix `A m : κ → ι → ℝ` with nonnegative entries and columns that add up
-to 1. The step for the set `m` multiplies the entry `i` of `q` by
+A set of constraints is a matrix `A m : κ m → ι → ℝ` with nonnegative entries and columns that add
+up to 1. The step for the set `m` multiplies the entry `i` of `q` by
 `∏ r, ((∑ j, A m r j * y j) / d m q r) ^ A m r i`. In the original algorithm the denominators are
 the current values `∑ i, A m r i * q i` of the constraints. They may be larger, as long as their sum
 is at most the total of `y`, except for one set `m₀` of the cycle.
@@ -45,12 +45,12 @@ namespace GeneralizedIterativeScaling
 
 open Finset Filter Topology
 
-variable {ι κ : Type*} [Fintype ι] [Fintype κ] {k : ℕ}
+variable {ι : Type*} [Fintype ι] {k : ℕ} {κ : Fin k → Type*} [∀ m, Fintype (κ m)]
 
 /-- The hypotheses on the sets of constraints `A m`, on the denominators `d` and on the solution
 `y`. -/
-structure IsScheme (A : Fin k → κ → ι → ℝ) (d : Fin k → (ι → ℝ) → κ → ℝ) (y : ι → ℝ)
-    (m₀ : Fin k) : Prop where
+structure IsScheme (A : (m : Fin k) → κ m → ι → ℝ) (d : (m : Fin k) → (ι → ℝ) → κ m → ℝ)
+    (y : ι → ℝ) (m₀ : Fin k) : Prop where
   nonneg : ∀ m r i, 0 ≤ A m r i
   sum_eq_one : ∀ m i, ∑ r, A m r i = 1
   solution_nonneg : ∀ i, 0 ≤ y i
@@ -60,15 +60,17 @@ structure IsScheme (A : Fin k → κ → ι → ℝ) (d : Fin k → (ι → ℝ)
   denominator_eq : ∀ q r, d m₀ q r = ∑ i, A m₀ r i * q i
 
 /-- The scaling step for one set of constraints. -/
-noncomputable def step (A : κ → ι → ℝ) (d : (ι → ℝ) → κ → ℝ) (y q : ι → ℝ) : ι → ℝ :=
+noncomputable def step {ν : Type*} [Fintype ν] (A : ν → ι → ℝ) (d : (ι → ℝ) → ν → ℝ)
+    (y q : ι → ℝ) : ι → ℝ :=
   fun i ↦ q i * ∏ r, ((∑ j, A r j * y j) / d q r) ^ A r i
 
 /-- One cycle of the algorithm: the steps for the sets `0, 1, …, k - 1`, in this order. -/
-noncomputable def cycle (A : Fin k → κ → ι → ℝ) (d : Fin k → (ι → ℝ) → κ → ℝ) (y q : ι → ℝ) :
-    ι → ℝ :=
+noncomputable def cycle (A : (m : Fin k) → κ m → ι → ℝ) (d : (m : Fin k) → (ι → ℝ) → κ m → ℝ)
+    (y q : ι → ℝ) : ι → ℝ :=
   (List.finRange k).foldl (fun q m ↦ step (A m) (d m) y q) q
 
-variable {A : Fin k → κ → ι → ℝ} {d : Fin k → (ι → ℝ) → κ → ℝ} {y : ι → ℝ} {m₀ : Fin k}
+variable {A : (m : Fin k) → κ m → ι → ℝ} {d : (m : Fin k) → (ι → ℝ) → κ m → ℝ} {y : ι → ℝ}
+  {m₀ : Fin k}
 
 /-! ### The divergence -/
 
@@ -143,13 +145,13 @@ private theorem IsScheme.sum_rows (h : IsScheme A d y m₀) (m : Fin k) (z : ι 
   rw [sum_comm]
   simp only [← sum_mul, h.sum_eq_one, one_mul]
 
-private theorem IsScheme.row_nonneg (h : IsScheme A d y m₀) (m : Fin k) (r : κ) {z : ι → ℝ}
+private theorem IsScheme.row_nonneg (h : IsScheme A d y m₀) (m : Fin k) (r : κ m) {z : ι → ℝ}
     (hz : ∀ i, 0 ≤ z i) : 0 ≤ ∑ i, A m r i * z i :=
   sum_nonneg fun i _ ↦ mul_nonneg (h.nonneg m r i) (hz i)
 
 /-- An entry at which a constraint with value zero has a nonzero coefficient vanishes in every
 nonnegative solution. -/
-private theorem IsScheme.eq_zero_of_row (h : IsScheme A d y m₀) {m : Fin k} {r : κ} {i : ι}
+private theorem IsScheme.eq_zero_of_row (h : IsScheme A d y m₀) {m : Fin k} {r : κ m} {i : ι}
     {z : ι → ℝ} (hz : ∀ i, 0 ≤ z i) (hA : A m r i ≠ 0) (h0 : ∑ j, A m r j * z j = 0) :
     z i = 0 := by
   have := (sum_eq_zero_iff_of_nonneg fun j _ ↦ mul_nonneg (h.nonneg m r j) (hz j)).1 h0 i
@@ -161,11 +163,11 @@ section Step
 variable {q : ι → ℝ}
 
 private theorem IsScheme.denominator_nonneg (h : IsScheme A d y m₀) (hq : ∀ i, 0 ≤ q i)
-    (hsum : ∑ i, q i ≤ ∑ i, y i) (m : Fin k) (r : κ) : 0 ≤ d m q r :=
+    (hsum : ∑ i, q i ≤ ∑ i, y i) (m : Fin k) (r : κ m) : 0 ≤ d m q r :=
   (h.row_nonneg m r hq).trans (h.le_denominator m q hq hsum r)
 
 private theorem IsScheme.denominator_pos (h : IsScheme A d y m₀) (hq : ∀ i, 0 ≤ q i)
-    (hsum : ∑ i, q i ≤ ∑ i, y i) {m : Fin k} {r : κ} {i : ι} (hA : A m r i ≠ 0) (hi : q i ≠ 0) :
+    (hsum : ∑ i, q i ≤ ∑ i, y i) {m : Fin k} {r : κ m} {i : ι} (hA : A m r i ≠ 0) (hi : q i ≠ 0) :
     0 < d m q r := by
   refine lt_of_lt_of_le ?_ (h.le_denominator m q hq hsum r)
   refine lt_of_lt_of_le ?_ (single_le_sum (f := fun j ↦ A m r j * q j)
@@ -173,7 +175,7 @@ private theorem IsScheme.denominator_pos (h : IsScheme A d y m₀) (hq : ∀ i, 
   exact mul_pos ((h.nonneg m r i).lt_of_ne' hA) ((hq i).lt_of_ne' hi)
 
 private theorem IsScheme.ratio_nonneg (h : IsScheme A d y m₀) (hq : ∀ i, 0 ≤ q i)
-    (hsum : ∑ i, q i ≤ ∑ i, y i) (m : Fin k) (r : κ) :
+    (hsum : ∑ i, q i ≤ ∑ i, y i) (m : Fin k) (r : κ m) :
     0 ≤ (∑ j, A m r j * y j) / d m q r :=
   div_nonneg (h.row_nonneg m r h.solution_nonneg) (h.denominator_nonneg hq hsum m r)
 
@@ -282,8 +284,8 @@ end Step
 
 /-- A sequence `Q` of steps from a positive start, for the sets of constraints `σ 0, σ 1, …`. Every
 set occurs among any `J` consecutive ones. -/
-private structure IsRun (A : Fin k → κ → ι → ℝ) (d : Fin k → (ι → ℝ) → κ → ℝ) (y : ι → ℝ)
-    (σ : ℕ → Fin k) (J : ℕ) (Q : ℕ → ι → ℝ) : Prop where
+private structure IsRun (A : (m : Fin k) → κ m → ι → ℝ) (d : (m : Fin k) → (ι → ℝ) → κ m → ℝ)
+    (y : ι → ℝ) (σ : ℕ → Fin k) (J : ℕ) (Q : ℕ → ι → ℝ) : Prop where
   pos : ∀ i, 0 < Q 0 i
   sum_le : ∑ i, Q 0 i ≤ ∑ i, y i
   succ : ∀ n, Q (n + 1) = step (A (σ n)) (d (σ n)) y (Q n)
@@ -347,7 +349,7 @@ private theorem IsRun.eq_zero (h : IsScheme A d y m₀) (hQ : IsRun A d y σ J Q
   exact h.eq_zero_of_row hu hA (by rw [hrow, h0])
 
 /-- An entry with a nonzero coefficient in a constraint with value zero is eventually zero. -/
-private theorem IsRun.eventually_eq_zero (hQ : IsRun A d y σ J Q) {i : ι} {m : Fin k} {r : κ}
+private theorem IsRun.eventually_eq_zero (hQ : IsRun A d y σ J Q) {i : ι} {m : Fin k} {r : κ m}
     (hA : A m r i ≠ 0) (h0 : ∑ j, A m r j * y j = 0) : ∀ᶠ n in atTop, Q n i = 0 := by
   obtain ⟨j, -, hj⟩ := hQ.visits m 0
   refine eventually_atTop.2 ⟨0 + j + 1, fun n hn ↦ ?_⟩
@@ -397,7 +399,7 @@ private theorem IsRun.antitone_divergence (h : IsScheme A d y m₀) (hQ : IsRun 
 
 /-- The denominators approach the values of the constraints. -/
 private theorem IsRun.tendsto_denominator (h : IsScheme A d y m₀) (hQ : IsRun A d y σ J Q)
-    (m : Fin k) (r : κ) : Tendsto (fun n ↦ d m (Q n) r) (atTop ⊓ 𝓟 {n | σ n = m})
+    (m : Fin k) (r : κ m) : Tendsto (fun n ↦ d m (Q n) r) (atTop ⊓ 𝓟 {n | σ n = m})
       (𝓝 (∑ j, A m r j * y j)) := by
   have h1 : BddBelow (Set.range fun n ↦ divergence y (Q n)) := by
     refine ⟨0, ?_⟩
@@ -416,11 +418,11 @@ private theorem IsRun.tendsto_denominator (h : IsScheme A d y m₀) (hQ : IsRun 
   · obtain ⟨h1, h2⟩ := hQ.nonneg_and_sum_le h n
     exact h.denominator_nonneg h1 h2 m r
   · refine eventually_inf_principal.2 (Eventually.of_forall fun n hn ↦ ?_)
+    obtain rfl : σ n = m := hn
     have h4 := hQ.divergence_add_le h h.solution_nonneg (fun _ _ ↦ rfl) n
     have h5 := single_le_sum
       (f := fun r ↦ (√(∑ j, A (σ n) r j * y j) - √(d (σ n) (Q n) r)) ^ 2)
       (fun r _ ↦ sq_nonneg _) (mem_univ r)
-    obtain rfl : σ n = m := hn
     linarith
 
 /-- Consecutive iterates approach each other. -/
@@ -437,7 +439,7 @@ private theorem IsRun.tendsto_succ_sub (h : IsScheme A d y m₀) (hQ : IsRun A d
       intro m
       have h2 : Tendsto (fun n ↦ ∏ r, ((∑ j, A m r j * y j) / d m (Q n) r) ^ A m r i)
           (atTop ⊓ 𝓟 {n | σ n = m}) (𝓝 1) := by
-        rw [← prod_const_one (s := (univ : Finset κ))]
+        rw [← prod_const_one (s := (univ : Finset (κ m)))]
         refine tendsto_finsetProd _ fun r _ ↦ ?_
         by_cases hA : A m r i = 0
         · simpa [hA] using tendsto_const_nhds
@@ -471,7 +473,7 @@ private theorem IsRun.tendsto_sum (h : IsScheme A d y m₀) (hQ : IsRun A d y σ
 
 /-- The values of the constraints at the iterates tend to those at the solution. -/
 private theorem IsRun.tendsto_row (h : IsScheme A d y m₀) (hQ : IsRun A d y σ J Q) (m : Fin k)
-    (r : κ) : Tendsto (fun n ↦ ∑ i, A m r i * Q n i) atTop (𝓝 (∑ i, A m r i * y i)) := by
+    (r : κ m) : Tendsto (fun n ↦ ∑ i, A m r i * Q n i) atTop (𝓝 (∑ i, A m r i * y i)) := by
   refine tendsto_of_visits (hQ.visits m) ?_ ?_
   · simpa [← sum_sub_distrib, ← mul_sub] using
       tendsto_finsetSum univ fun i _ ↦ (hQ.tendsto_succ_sub h i).const_mul (A m r i)
@@ -622,8 +624,8 @@ theorem exists_ofNat_add_eq [NeZero k] (m : Fin k) (n : ℕ) : ∃ j < k, Fin.of
     show n % k + (m + (k - n % k)) = m + k by omega, Nat.add_mod_right, Nat.mod_eq_of_lt m.2]
 
 /-- The sequence of the steps of the cycles from `q₀`. -/
-private noncomputable def steps [NeZero k] (A : Fin k → κ → ι → ℝ) (d : Fin k → (ι → ℝ) → κ → ℝ)
-    (y q₀ : ι → ℝ) : ℕ → ι → ℝ
+private noncomputable def steps [NeZero k] (A : (m : Fin k) → κ m → ι → ℝ)
+    (d : (m : Fin k) → (ι → ℝ) → κ m → ℝ) (y q₀ : ι → ℝ) : ℕ → ι → ℝ
   | 0 => q₀
   | n + 1 => step (A (Fin.ofNat k n)) (d (Fin.ofNat k n)) y (steps A d y q₀ n)
 
@@ -652,8 +654,9 @@ private theorem steps_mul [NeZero k] (q₀ : ι → ℝ) (n : ℕ) :
 
 /-- The iterates of whole cycles of generalized iterative scaling, from a positive start `q₀` with a
 total of at most that of `y`, converge. The limit `u` satisfies the constraints, and it is the limit
-of positive members `p n` of the log-linear family of `q₀`: the vector `log (p n / q₀)` is orthogonal to every `w` that all the constraints annihilate.
-When `q₀` satisfies the constraints of the set `m₀`, so do the `p n`. -/
+of positive members `p n` of the log-linear family of `q₀`: the vector `log (p n / q₀)` is
+orthogonal to every `w` that all the constraints annihilate. When `q₀` satisfies the constraints of
+the set `m₀`, so do the `p n`. -/
 theorem exists_tendsto (h : IsScheme A d y m₀) {q₀ : ι → ℝ} (hq₀ : ∀ i, 0 < q₀ i)
     (hsum : ∑ i, q₀ i ≤ ∑ i, y i) :
     ∃ u : ι → ℝ, (∀ i, 0 ≤ u i) ∧ (∀ m r, ∑ i, A m r i * u i = ∑ i, A m r i * y i) ∧
@@ -754,9 +757,8 @@ theorem exists_tendsto (h : IsScheme A d y m₀) {q₀ : ι → ℝ} (hq₀ : �
 /-- The limit is unique: two limits `u` and `v` of positive members of the log-linear family of `q₀`
 that satisfy the same constraints are equal. The hypothesis on the constraints is that `u - v` is
 orthogonal to `log (p n / q₀)` and to `log (r n / q₀)`. -/
-theorem eq_of_tendsto {u v q₀ : ι → ℝ} (hsum : ∑ i, u i = ∑ i, v i) {p r : ℕ → ι → ℝ}
-    (hp : ∀ n i, 0 < p n i) (hr : ∀ n i, 0 < r n i) (hpu : Tendsto p atTop (𝓝 u))
-    (hrv : Tendsto r atTop (𝓝 v))
+theorem eq_of_tendsto {u v q₀ : ι → ℝ} {p r : ℕ → ι → ℝ} (hp : ∀ n i, 0 < p n i)
+    (hr : ∀ n i, 0 < r n i) (hpu : Tendsto p atTop (𝓝 u)) (hrv : Tendsto r atTop (𝓝 v))
     (hp' : ∀ n, ∑ i, (u i - v i) * (Real.log (p n i) - Real.log (q₀ i)) = 0)
     (hr' : ∀ n, ∑ i, (u i - v i) * (Real.log (r n i) - Real.log (q₀ i)) = 0) : u = v := by
   simp only [mul_sub, sum_sub_distrib] at hp' hr'

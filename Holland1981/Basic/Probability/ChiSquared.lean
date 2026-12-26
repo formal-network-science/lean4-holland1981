@@ -2,11 +2,6 @@ module
 
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
-import Mathlib.MeasureTheory.Integral.Pi
-import Mathlib.Probability.Moments.ComplexMGF
 
 /-! # The chi-squared law
 
@@ -33,8 +28,8 @@ of dimension `n`.
 open MeasureTheory ProbabilityTheory Real Set
 open scoped RealInnerProductSpace
 
-/-- Two finite measures on the real line with the same moment-generating function are equal, if the
-function is finite in a neighborhood of 0. -/
+/-- A probability measure and a finite measure on the real line with the same moment-generating
+function are equal, if the function is finite in a neighborhood of 0. -/
 theorem MeasureTheory.Measure.ext_of_mgf_id_eq {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
     [IsFiniteMeasure ν] (h0 : 0 ∈ interior (integrableExpSet id μ)) (h : mgf id μ = mgf id ν) :
     μ = ν := by

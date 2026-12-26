@@ -4,14 +4,13 @@ public import Holland1981.Dyads
 public import Mathlib.Topology.Algebra.Order.Field
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Combinatorics.SetFamily.FourFunctions
-import Mathlib.Data.Fin.Tuple.Sort
 
 /-! # The probabilities of the ties and the artifactual correlation
 
 The probabilities `P(X_ij = 1)` in the `p₁` distribution, and what makes two independent digraphs
-with the same attractiveness parameters look correlated (p. 48): in both, the expected number of ties
-between two nodes increases with the attractiveness of each, and the tie to the more attractive one
-is the more probable. For sums over the pairs of nodes this gives an inequality of the type of
+with the same attractiveness parameters look correlated (p. 48): in both, the expected number of
+ties between two nodes increases with the attractiveness of each, and the tie to the more attractive
+one is the more probable. For sums over the pairs of nodes this gives an inequality of the type of
 Chebyshev's sum inequality, which follows from the FKG inequality. -/
 
 @[expose] public section
@@ -23,12 +22,6 @@ open Finset Filter Topology
 variable {g : ℕ}
 
 /-! ### Sums over pairs of nodes -/
-
-/-- There are `g (g - 1)` ordered pairs of distinct nodes. -/
-theorem sum_ne_one_eq (g : ℕ) : ∑ i : Fin g, ∑ j with j ≠ i, (1 : ℝ) = g * (g - 1) := by
-  rcases g with _ | g
-  · simp
-  · simp [filter_ne']
 
 /-- A permutation of the nodes does not change a sum over the ordered pairs of distinct nodes. -/
 theorem sum_ne_comp_perm (σ : Equiv.Perm (Fin g)) (f : Fin g → Fin g → ℝ) :
@@ -127,21 +120,6 @@ theorem sum_ne_mul_sum_ne_lt {β : Fin g → ℝ} (hβ : ∃ i j, β i ≠ β j)
     _ = _ := by rw [← h2, hN]; ring
 
 /-! ### The probabilities of the ties -/
-
-/-- `P(X_ij = 1)` in the `p₁` distribution, for `i ≠ j`, as a function of the reciprocity factor
-`r = e^ρ` and of the factors `u = e^(θ + α_i + β_j)` and `v = e^(θ + α_j + β_i)` of the ties from
-`i` to `j` and from `j` to `i`. -/
-noncomputable def tieProb (r u v : ℝ) : ℝ := (u + r * u * v) / (1 + u + v + r * u * v)
-
-/-- `P(X_ij = 1) = m_ij + a_ij`, in terms of the factors of the ties. -/
-theorem tables_m_add_a (π : Params g) {i j : Fin g} (hij : i ≠ j) :
-    (tables π).m i j + (tables π).a i j =
-      tieProb (Real.exp π.ρ) (Real.exp (π.θ + π.α i + π.β j)) (Real.exp (π.θ + π.α j + π.β i)) := by
-  have h : π.ρ + 2 * π.θ + π.α i + π.α j + π.β i + π.β j =
-    π.ρ + (π.θ + π.α i + π.β j) + (π.θ + π.α j + π.β i) := by ring
-  simp only [tables, ite_eq_right hij, ← add_div, kappa, tieProb, h, Real.exp_add π.ρ,
-    Real.exp_add (π.ρ + _)]
-  rw [add_comm]
 
 /-- The probability of a tie is not negative. -/
 theorem tieProb_nonneg {r u v : ℝ} (hr : 0 < r) (hu : 0 < u) (hv : 0 < v) : 0 ≤ tieProb r u v := by

@@ -155,11 +155,8 @@ private theorem sum_outDegree_sq (x : AdjMatrix g) :
     ∑ i, (outDegree x i : ℝ) ^ 2 = g * varOut x + g * meanDegree x ^ 2 := by
   rcases eq_or_ne g 0 with rfl | hg
   · simp
-  · have h : (g : ℝ) * varOut x = ∑ i, ((outDegree x i : ℝ) - meanDegree x) ^ 2 := by
-      rw [varOut]
-      field_simp
-    simp only [h, sub_sq, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum, sum_outDegree_eq,
-      sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+  · rw [varOut_eq]
+    field_simp
     ring
 
 /-- With one node at most there are no edges. -/
@@ -250,14 +247,7 @@ theorem equation7 (x : AdjMatrix g) :
   have h1 : ∀ y ∈ sameOutDegrees x,
       varIn y = ∑ j, (inDegree y j : ℝ) ^ 2 / g - meanDegree x ^ 2 := by
     intro y hy
-    have h2 : ∑ j, (inDegree y j : ℝ) = g * meanDegree x := by
-      rw [← meanDegree_eq hy, meanDegree]
-      field_simp
-    rw [varIn, meanDegree_eq hy, ← sum_div]
-    simp only [sub_sq, sum_add_distrib, sum_sub_distrib, ← sum_mul, ← mul_sum, h2,
-      sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-    ring
+    rw [varIn_eq, meanDegree_eq hy, sum_div]
   have hcard : (#(sameOutDegrees x) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.2 (card_ne_zero_of_mem (mem_filter_univ x |>.2 fun _ ↦ rfl))
   have h3 : nullExpect x varIn =

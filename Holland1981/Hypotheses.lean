@@ -27,9 +27,6 @@ theorem hypotheses_nested (g : ℕ) : H₀ g = H₁ g ∩ H₂ g ∧ H₁ g ⊆ 
   ext π
   exact ⟨fun h ↦ ⟨⟨h.1, h.2.1⟩, h.1, h.2.2⟩, fun h ↦ ⟨h.1.1, h.1.2, h.2.2⟩⟩
 
-/-- The real vector space of the parameters `(ρ, θ, {α_i}, {β_j})`. -/
-abbrev ParamSpace (g : ℕ) : Type := ℝ × ℝ × (Fin g → ℝ) × (Fin g → ℝ)
-
 /-- The arrays with sum zero form a space of dimension `g - 1`. -/
 private theorem finrank_zeroSum (hg : 1 ≤ g) : Module.finrank ℝ (zeroSum g) + 1 = g := by
   let f : Module.Dual ℝ (Fin g → ℝ) := ∑ j, LinearMap.proj j

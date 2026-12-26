@@ -232,37 +232,16 @@ theorem tieCells_iterate (x : AdjMatrix g) {t : TieTables g} (ht : ∀ i, t.p i 
 
 /-! ### The submodel `ρ = 0` -/
 
-/-- Eqs. (42) and (43) for the parameters `π` with `ρ = 0`. -/
-theorem tables_of_rho_eq_zero {π : Params g} (hπ : π.ρ = 0) {i j : Fin g} (hij : i ≠ j) :
-    let p : Fin g → Fin g → ℝ := fun i j ↦
-      Real.exp (π.θ + π.α i + π.β j) / (1 + Real.exp (π.θ + π.α i + π.β j))
-    let q : Fin g → Fin g → ℝ := fun i j ↦ 1 / (1 + Real.exp (π.θ + π.α i + π.β j))
-    (tables π).m i j = p i j * p j i ∧ (tables π).a i j = p i j * q j i ∧
-      (tables π).n i j = q i j * q j i := by
-  have h1 : Real.exp (π.ρ + 2 * π.θ + π.α i + π.α j + π.β i + π.β j) =
-      Real.exp (π.θ + π.α i + π.β j) * Real.exp (π.θ + π.α j + π.β i) := by
-    rw [← Real.exp_add, hπ]
-    ring_nf
-  have h2 : kappa π i j = (1 + Real.exp (π.θ + π.α i + π.β j)) *
-      (1 + Real.exp (π.θ + π.α j + π.β i)) := by
-    rw [kappa, h1]
-    ring
-  simp only [tables, ite_eq_right hij, h1, h2, div_mul_div_comm, mul_one, and_self]
-
 /-- `p_ij` and `q_ij` for the parameters `π` with `ρ = 0`. -/
 theorem ties_of_rho_eq_zero {π : Params g} (hπ : π.ρ = 0) {i j : Fin g} (hij : i ≠ j) :
     (tables π).m i j + (tables π).a i j =
         Real.exp (π.θ + π.α i + π.β j) / (1 + Real.exp (π.θ + π.α i + π.β j)) ∧
       (tables π).n i j + (tables π).a j i = 1 / (1 + Real.exp (π.θ + π.α i + π.β j)) := by
-  obtain ⟨h1, h2, h3⟩ := tables_of_rho_eq_zero hπ hij
-  obtain ⟨-, h4, -⟩ := tables_of_rho_eq_zero hπ hij.symm
-  have h5 : 0 < 1 + Real.exp (π.θ + π.α i + π.β j) := by positivity
-  have h6 : 0 < 1 + Real.exp (π.θ + π.α j + π.β i) := by positivity
-  rw [h1, h2, h3, h4]
-  constructor
-  · field_simp
-    ring
-  · field_simp
+  obtain ⟨-, -, h1⟩ := tables_of_rho_eq_zero hπ hij
+  obtain ⟨-, h2, -⟩ := tables_of_rho_eq_zero hπ hij.symm
+  rw [tables_m_add_a_of_rho_eq_zero hπ hij, h1, h2, ← Real.sigmoid_eq_exp_div,
+    ← Real.one_sub_sigmoid]
+  exact ⟨rfl, by ring⟩
 
 /-- `p_ij = m_ij + a_ij = P(X_ij = 1)` and `q_ij = 1 - p_ij = P(X_ij = 0)`, Eqs. (42) and (43)
 (`holland1981:eq:42`), with zero diagonals. -/
@@ -287,7 +266,7 @@ theorem tables_eq_ties {π : Params g} (hπ : π.ρ = 0) (i j : Fin g) :
     simp [tiesOf, tables]
   · obtain ⟨h1, h2⟩ := ties_of_rho_eq_zero hπ hij
     obtain ⟨h3, h4⟩ := ties_of_rho_eq_zero hπ (Ne.symm hij)
-    simp only [tiesOf, h1, h2, h3, h4]
+    simp only [tiesOf, h1, h2, h3, h4, ← Real.sigmoid_eq_exp_div, ← Real.one_sub_sigmoid]
     exact tables_of_rho_eq_zero hπ hij
 
 /-- The second algorithm converges from every start in the submodel `ρ = 0`. The limit is given by

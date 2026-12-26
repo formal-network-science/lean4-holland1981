@@ -279,30 +279,25 @@ private theorem sum_table2Beta {k : ℕ} (hk : 2 * k ≤ g) (f : ℝ → ℝ) :
     rw [mem_Ico] at hj
     rw [ite_eq_left (by lia)]
 
-/-- The probability `m_ij + a_ij` that `X_ij = 1`, for `α_i = α_j = 0`, `β_i = b` and `β_j = b'`. -/
-private noncomputable def tieProb (ρ θ b b' : ℝ) : ℝ :=
-  (Real.exp (ρ + 2 * θ + b + b') + Real.exp (θ + b')) /
-    (1 + Real.exp (θ + b') + Real.exp (θ + b) + Real.exp (ρ + 2 * θ + b + b'))
-
 /-- The expected mean degree when the productivity parameters are zero. -/
 private theorem expect_meanDegree_tieProb (ρ θ : ℝ) (β : Fin g → ℝ) :
-    expect ⟨ρ, θ, 0, β⟩ meanDegree =
-      (∑ i, ∑ j, tieProb ρ θ (β i) (β j) - ∑ i, tieProb ρ θ (β i) (β i)) / g := by
+    let t := fun b b' ↦ tieProb (Real.exp ρ) (Real.exp (θ + b')) (Real.exp (θ + b))
+    expect ⟨ρ, θ, 0, β⟩ meanDegree = (∑ i, ∑ j, t (β i) (β j) - ∑ i, t (β i) (β i)) / g := by
+  intro t
   rw [expect_meanDegree, ← sum_sub_distrib]
   congr 1
   refine sum_congr rfl fun i _ ↦ ?_
   rw [← sum_erase_eq_sub (mem_univ i), ← sum_erase univ (a := i) (by simp [tables])]
   refine sum_congr rfl fun j hj ↦ ?_
-  simp only [tables, ite_eq_right (ne_of_mem_erase hj).symm, tieProb, kappa, Pi.zero_apply,
-    add_zero, add_div]
+  rw [tables_m_add_a _ (ne_of_mem_erase hj).symm]
+  simp only [t, Pi.zero_apply, add_zero]
 
 /-- For `ρ = 0` the edges are independent, and the odds of an edge from `i` to `j` are
 `e^(θ + β_j)`. -/
 private theorem tieProb_zero (θ b b' : ℝ) :
-    tieProb 0 θ b b' = Real.exp (θ + b') / (1 + Real.exp (θ + b')) := by
-  have h : 0 + 2 * θ + b + b' = (θ + b) + (θ + b') := by ring
-  rw [tieProb, h, Real.exp_add (θ + b)]
-  rw [div_eq_div_iff (by positivity) (by positivity)]
+    tieProb (Real.exp 0) (Real.exp (θ + b')) (Real.exp (θ + b)) =
+      Real.exp (θ + b') / (1 + Real.exp (θ + b')) := by
+  rw [tieProb, Real.exp_zero, div_eq_div_iff (by positivity) (by positivity)]
   ring
 
 /-- The expected mean degree for `ρ = 0` and zero productivity parameters. -/
@@ -362,7 +357,7 @@ private theorem expect_meanDegree_B [NeZero g] {k : ℕ} (hk : 2 * k ≤ g) {θ 
 /-- The expected mean degree when the attractiveness parameters have the three values 1.5, 0 and
 -1.5, and the productivity parameters are zero. -/
 private theorem expect_meanDegree_table2Beta {k : ℕ} (hk : 2 * k ≤ g) (ρ θ : ℝ) :
-    let t := tieProb ρ θ
+    let t := fun b b' ↦ tieProb (Real.exp ρ) (Real.exp (θ + b')) (Real.exp (θ + b))
     expect (⟨ρ, θ, 0, table2Beta g k⟩ : Params g) meanDegree =
       (k * (k * t 1.5 1.5 + (g - 2 * k) * t 1.5 0 + k * t 1.5 (-1.5)) +
         (g - 2 * k) * (k * t 0 1.5 + (g - 2 * k) * t 0 0 + k * t 0 (-1.5)) +
@@ -377,7 +372,12 @@ private theorem expect_meanDegree_table2Beta {k : ℕ} (hk : 2 * k ≤ g) (ρ θ
 private theorem abs_tieProb_sub_le {ρ θ b b' s δ : ℝ}
     (h : |Real.exp (ρ + 2 * θ + b + b') + Real.exp (θ + b') -
       s * (1 + Real.exp (θ + b') + Real.exp (θ + b) + Real.exp (ρ + 2 * θ + b + b'))| ≤ δ) :
-    |tieProb ρ θ b b' - s| ≤ δ := by
+    |tieProb (Real.exp ρ) (Real.exp (θ + b')) (Real.exp (θ + b)) - s| ≤ δ := by
+  have h1 : Real.exp ρ * Real.exp (θ + b') * Real.exp (θ + b) =
+      Real.exp (ρ + 2 * θ + b + b') := by
+    rw [← Real.exp_add, ← Real.exp_add]
+    ring_nf
+  rw [tieProb, h1, add_comm (Real.exp (θ + b'))]
   refine abs_div_sub_le ?_ h
   linarith [Real.exp_pos (θ + b'), Real.exp_pos (θ + b), Real.exp_pos (ρ + 2 * θ + b + b')]
 

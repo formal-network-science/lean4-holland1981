@@ -112,13 +112,26 @@ theorem Tables.eq_of_cells {t t' : Tables g} (ht : t.IsSymm) (ht' : t'.IsSymm)
   ext i j
   exacts [h1 .mutual i j, h1 .asymmetric i j, h1 .null i j]
 
+/-! ### Convergence of arrays -/
+
+/-- The arrays `T k` converge to `t` along the filter `l`, entry by entry. -/
+def TendsToTables {κ : Type*} (T : κ → Tables g) (l : Filter κ) (t : Tables g) : Prop :=
+  ∀ i j, Tendsto (fun k ↦ (T k).m i j) l (𝓝 (t.m i j)) ∧
+    Tendsto (fun k ↦ (T k).a i j) l (𝓝 (t.a i j)) ∧
+    Tendsto (fun k ↦ (T k).n i j) l (𝓝 (t.n i j))
+
+/-- Limits of arrays are unique. -/
+theorem tendsToTables_unique {κ : Type*} {T : κ → Tables g} {l : Filter κ} [l.NeBot]
+    {t t' : Tables g} (h : TendsToTables T l t) (h' : TendsToTables T l t') : t = t' := by
+  ext i j
+  · exact tendsto_nhds_unique (h i j).1 (h' i j).1
+  · exact tendsto_nhds_unique (h i j).2.1 (h' i j).2.1
+  · exact tendsto_nhds_unique (h i j).2.2 (h' i j).2.2
+
 /-- Convergence on the cells is convergence of the entries of the arrays. -/
 theorem tendsto_cells_iff {ν : Type*} {T : ν → Tables g} {l : Filter ν} {t : Tables g}
     (hT : ∀ n, (T n).IsSymm) (ht : t.IsSymm) :
-    Tendsto (fun n ↦ (T n).cells) l (𝓝 t.cells) ↔
-      ∀ i j, Tendsto (fun n ↦ (T n).m i j) l (𝓝 (t.m i j)) ∧
-        Tendsto (fun n ↦ (T n).a i j) l (𝓝 (t.a i j)) ∧
-        Tendsto (fun n ↦ (T n).n i j) l (𝓝 (t.n i j)) := by
+    Tendsto (fun n ↦ (T n).cells) l (𝓝 t.cells) ↔ TendsToTables T l t := by
   rw [tendsto_pi_nhds]
   constructor
   · intro h i j
@@ -135,10 +148,7 @@ theorem tendsto_cells_iff {ν : Type*} {T : ν → Tables g} {l : Filter ν} {t 
 
 /-- Limits of arrays that satisfy Eq. (12) satisfy it. -/
 theorem IsDyadLaw.of_tendsto {ν : Type*} {T : ν → Tables g} {l : Filter ν} [l.NeBot] {t : Tables g}
-    (hT : ∀ n, IsDyadLaw (T n))
-    (h : ∀ i j, Tendsto (fun n ↦ (T n).m i j) l (𝓝 (t.m i j)) ∧
-      Tendsto (fun n ↦ (T n).a i j) l (𝓝 (t.a i j)) ∧
-      Tendsto (fun n ↦ (T n).n i j) l (𝓝 (t.n i j))) : IsDyadLaw t where
+    (hT : ∀ n, IsDyadLaw (T n)) (h : TendsToTables T l t) : IsDyadLaw t where
   m_comm i j := tendsto_nhds_unique (h i j).1 (by simpa only [(hT _).m_comm i j] using (h j i).1)
   n_comm i j := tendsto_nhds_unique (h i j).2.2
     (by simpa only [(hT _).n_comm i j] using (h j i).2.2)
@@ -161,10 +171,6 @@ noncomputable def observed (x : AdjMatrix g) : Tables g where
   m i j := entry x i j * entry x j i
   a i j := entry x i j * (1 - entry x j i)
   n i j := if i = j then 0 else (1 - entry x i j) * (1 - entry x j i)
-
-/-- `X_ii = 0`. -/
-theorem entry_self (x : AdjMatrix g) (i : Fin g) : entry x i i = 0 := by
-  simp [entry, x.2]
 
 /-- The arrays of the observed dyads satisfy Eq. (12). -/
 theorem isDyadLaw_observed (x : AdjMatrix g) : IsDyadLaw (observed x) where
@@ -211,14 +217,6 @@ theorem half_sum_observed_mutual (x : AdjMatrix g) :
   rw [← sum_lt_eq_half (isDyadLaw_observed x).m_comm fun i ↦ ((isDyadLaw_observed x).diag i).1]
   simp [observed, mutuals]
 
-/-- The number of ordered pairs of distinct nodes. -/
-theorem sum_ite_ne (g : ℕ) :
-    ∑ i : Fin g, ∑ j : Fin g, (if i = j then 0 else 1 : ℝ) = g * (g - 1) := by
-  have h : ∀ i j : Fin g, (if i = j then 0 else 1 : ℝ) = 1 - if i = j then 1 else 0 := by
-    intro i j
-    split_ifs <;> simp
-  simp [h, sum_sub_distrib, mul_sub]
-
 /-- `a_++ + n_++` in terms of the ties. -/
 theorem IsDyadLaw.sum_slack {t : Tables g} (ht : IsDyadLaw t) :
     ∑ i, ∑ j, (t.a i j + t.n i j) = g * (g - 1) - ∑ i, ∑ j, (t.m i j + t.a i j) := by
@@ -228,7 +226,9 @@ theorem IsDyadLaw.sum_slack {t : Tables g} (ht : IsDyadLaw t) :
     · subst hij
       simp [ht.diag]
     · linarith [ht.sum_eq_one i j hij, ht.m_comm i j]
-  simp only [h, sum_sub_distrib (s := univ), sum_ite_ne]
+  have h' : ∑ i : Fin g, ∑ j : Fin g, (if i = j then 0 else 1 : ℝ) = g * (g - 1) := by
+    simpa only [sum_filter, ite_not, eq_comm] using sum_ne_one_eq g
+  simp only [h, sum_sub_distrib (s := univ), h']
   rw [sum_comm (f := fun i j ↦ t.m j i + t.a j i)]
 
 /-- The observed value of `a_{++} + n_{++}` is `g (g - 1) - X_{++}`, as in Eq. (33). -/
