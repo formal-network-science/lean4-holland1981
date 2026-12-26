@@ -44,13 +44,6 @@ theorem isMLE_columns_iff (hg : 2 ≤ g) (x : AdjMatrix g) (π : Params g) :
       ∀ j, Real.exp (π.θ + π.β j) / (1 + Real.exp (π.θ + π.β j)) = inDegree x j / (g - 1) := by
   sorry
 
-/-- `A`, the number of nonreciprocated pairs (p. 46). -/
-def asymmetrics (x : AdjMatrix g) : ℕ := #{e : Fin g × Fin g | e.1 < e.2 ∧ x.1 e.1 e.2 ≠ x.1 e.2 e.1}
-
-/-- `N`, the number of null pairs (p. 46). -/
-def nulls (x : AdjMatrix g) : ℕ :=
-  #{e : Fin g × Fin g | e.1 < e.2 ∧ x.1 e.1 e.2 = false ∧ x.1 e.2 e.1 = false}
-
 /-- **p. 46, after Eq. (65)** (`holland1981:eq:65:null`): `N = (g choose 2) - M - A`. -/
 theorem mutuals_add_asymmetrics_add_nulls (x : AdjMatrix g) :
     mutuals x + asymmetrics x + nulls x = g.choose 2 := by

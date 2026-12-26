@@ -1,8 +1,7 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Distributions.Gamma
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 
 /-! # The definitions of the Challenge
 
@@ -34,6 +33,13 @@ def entry (x : AdjMatrix g) (i j : Fin g) : ℕ := (x.1 i j).toNat
 
 /-- `M`, the number of mutual pairs, Eq. (1) (`holland1981:eq:1`). -/
 def mutuals (x : AdjMatrix g) : ℕ := ∑ i, ∑ j with i < j, entry x i j * entry x j i
+
+/-- `A`, the number of nonreciprocated pairs (p. 46). -/
+def asymmetrics (x : AdjMatrix g) : ℕ := #{e : Fin g × Fin g | e.1 < e.2 ∧ x.1 e.1 e.2 ≠ x.1 e.2 e.1}
+
+/-- `N`, the number of null pairs (p. 46). -/
+def nulls (x : AdjMatrix g) : ℕ :=
+  #{e : Fin g × Fin g | e.1 < e.2 ∧ x.1 e.1 e.2 = false ∧ x.1 e.2 e.1 = false}
 
 /-- `X_{+j}`, the in-degree of node `j`, Eq. (2) (`holland1981:eq:2`). -/
 def inDegree (x : AdjMatrix g) (j : Fin g) : ℕ := ∑ i, entry x i j
@@ -257,6 +263,7 @@ is outside `[C₁ t, C₂ t]` and accepts when `U` is inside, with randomization
 and its size and its conditional covariance with `U` are those of the constant test `a`. -/
 structure IsConditionalTest {τ : Type*} [DecidableEq τ] (U : AdjMatrix g → ℝ)
     (T : AdjMatrix g → τ) (a : ℝ) (φ : AdjMatrix g → ℝ) : Prop where
+  mem_Icc : ∀ x, φ x ∈ Set.Icc 0 1
   exists_bounds : ∃ C₁ C₂ γ₁ γ₂ : τ → ℝ, ∀ x,
     (U x < C₁ (T x) ∨ C₂ (T x) < U x → φ x = 1) ∧ (C₁ (T x) < U x ∧ U x < C₂ (T x) → φ x = 0) ∧
       (U x = C₁ (T x) → φ x = γ₁ (T x)) ∧ (U x = C₂ (T x) → φ x = γ₂ (T x))
@@ -292,6 +299,31 @@ noncomputable def bivariateWeight (π : BivariateParams g) (x y : AdjMatrix g) :
 /-- The bivariate distribution `p₁(x, y)`, Eq. (79) (`holland1981:eq:79`). -/
 noncomputable def bivariateP1 (π : BivariateParams g) (x y : AdjMatrix g) : ℝ :=
   bivariateWeight π x y / ∑ z : AdjMatrix g × AdjMatrix g, bivariateWeight π z.1 z.2
+
+/-! ### Data -/
+
+/-- The adjacency matrix of **Figure 5** (`holland1981:fig:5`), p. 45: the friendship data of Sampson
+(1969) on 18 members of a monastery, as presented by White, Boorman and Breiger (1976). -/
+def sampson : AdjMatrix 18 :=
+  ⟨fun i j ↦ (!![0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0;
+    0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 1, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 1, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0;
+    0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0;
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0;
+    0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1;
+    0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1, 1;
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 1;
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 1, 0] :
+    Matrix (Fin 18) (Fin 18) ℕ) i j == 1, by decide⟩
 
 end Holland1981
 
