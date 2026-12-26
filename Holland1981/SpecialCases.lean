@@ -62,7 +62,7 @@ theorem table1_columns [IsProbabilityMeasure P] (hX : Measurable X) {p : Fin g �
     HasTies X P (fun _ j ↦ p j) ↔ ∀ x, P.real {ω | X ω = x} = p1 ⟨0, θ, 0, β⟩ x := by
   sorry
 
-/-- **Table 1, row 6, and Eq. (44)** (`holland1981:eq:44`), pp. 37 and 40: `ρ = 0` is equivalent to
+/-- **Table 1, row 6, and Eq. (44)** (`holland1981:table:1:6`), pp. 37 and 40: `ρ = 0` is equivalent to
 the `X_ij` being independent with additive logits, `log_e (p_ij / q_ij) = θ + α_i + β_j`. -/
 theorem table1_independent [IsProbabilityMeasure P] (hX : Measurable X) {p : Fin g → Fin g → ℝ}
     (hp : ∀ i j, i ≠ j → p i j ∈ Set.Ioo 0 1) {θ : ℝ} {α β : Fin g → ℝ}

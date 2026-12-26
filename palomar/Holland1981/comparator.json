@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Holland1981.Challenge",
+  "solution_module": "Holland1981.Solution",
+  "theorem_names": [
+    "Holland1981Challenge.equation6_7",
+    "Holland1981Challenge.p1_iff_hasDyads",
+    "Holland1981Challenge.restrictions_iff",
+    "Holland1981Challenge.p1_identifiable",
+    "Holland1981Challenge.likelihood_equations",
+    "Holland1981Challenge.iterative_scaling",
+    "Holland1981Challenge.iterative_scaling_ties",
+    "Holland1981Challenge.equation54",
+    "Holland1981Challenge.equation66",
+    "Holland1981Challenge.umpu_reciprocity",
+    "Holland1981Challenge.umpu_goodness_of_fit",
+    "Holland1981Challenge.sixteen_triads",
+    "Holland1981Challenge.tau_sq_max_chiSquared",
+    "Holland1981Challenge.llr_sampson",
+    "Holland1981Challenge.equation79",
+    "Holland1981Challenge.bivariateP1_eq_mul"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
