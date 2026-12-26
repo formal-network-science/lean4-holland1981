@@ -422,9 +422,6 @@ private lemma sum_ite_distinct {i j : Fin g} (hij : i ≠ j) (n : ℕ) :
     tauto
   rw [h, card_compl, card_pair hij, Fintype.card_fin]
 
-private lemma entry_self (x : AdjMatrix g) (i : Fin g) : entry x i i = 0 := by
-  simp [entry, x.2 i]
-
 /-- The sum of `X_ij X_ji` over the ordered pairs of nodes counts each mutual pair twice. -/
 private lemma sum_mutual (x : AdjMatrix g) :
     ∑ i, ∑ j, entry x i j * entry x j i = 2 * mutuals x := by

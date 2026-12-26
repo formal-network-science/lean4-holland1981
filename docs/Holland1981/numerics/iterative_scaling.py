@@ -1,38 +1,51 @@
-"""The algorithm of Eqs. (31)-(41) on Sampson's data (Figure 5), from m = a = n = .25: the estimate of rho
-after a number of cycles, and how well the likelihood equations hold."""
+"""The algorithm of Eqs. (31)-(41), from m = a = n = .25: on Sampson's data (Figure 5), the estimate of
+rho after a number of cycles; on random digraphs with four nodes, most of which have no maximum
+likelihood estimates, how fast the likelihood equations are approached."""
 import numpy as np
 
-from data import SAMPSON as X
-
-G = len(X)
-OFF = ~np.eye(G, dtype=bool)
-OUT, INTO, EDGES, MUTUAL = X.sum(1), X.sum(0), X.sum(), (X * X.T).sum() / 2
+from data import SAMPSON
 
 
 def ratio(target, value):
     """target / value, and 0 when the target is 0."""
-    return np.where(target > 0, target / np.where(target > 0, value, 1), 0.0)
+    return np.divide(target, value, out=np.zeros_like(value), where=target > 0)
 
 
-def cycle(m, a, n):
-    for target, axis in ((OUT, 1), (INTO, 0)):
-        f = ratio(target, (m + a).sum(axis))
-        k = (G * (G - 1) - EDGES) / (a + n).sum()
-        m, a, n = m * np.sqrt(np.outer(f, f)), a * np.sqrt((f[:, None] if axis else f[None, :]) * k), n * k
-    h = MUTUAL / (m.sum() / 2)
-    rest = (G * (G - 1) / 2 - MUTUAL) / (a.sum() + n.sum() / 2)
-    m, a, n = m * h, a * rest, n * rest
-    r = np.where(OFF, m + a + a.T + n, 1)
-    return m / r, a / r, n / r
+def run(x, checkpoints):
+    """The arrays m, a, n after each of the given numbers of cycles, with the largest error in the
+    likelihood equations."""
+    g = len(x)
+    off = ~np.eye(g, dtype=bool)
+    out, into, edges, mutual = x.sum(1), x.sum(0), x.sum(), (x * x.T).sum() / 2
+    m = a = n = np.where(off, 0.25, 0.0)
+    for k in range(1, max(checkpoints) + 1):
+        for target, axis in ((out, 1), (into, 0)):
+            f = ratio(target, (m + a).sum(axis))
+            rest = ratio(np.float64(g * (g - 1) - edges), (a + n).sum())
+            side = f[:, None] if axis else f[None, :]
+            m, a, n = m * np.sqrt(np.outer(f, f)), a * np.sqrt(side * rest), n * rest
+        h = ratio(np.float64(mutual), m.sum() / 2)
+        rest = ratio(np.float64(g * (g - 1) / 2 - mutual), a.sum() + n.sum() / 2)
+        m, a, n = m * h, a * rest, n * rest
+        r = np.where(off, m + a + a.T + n, 1)
+        m, a, n = m / r, a / r, n / r
+        if k in checkpoints:
+            p = m + a
+            error = max(abs(p.sum(1) - out).max(), abs(p.sum(0) - into).max(), abs(m.sum() / 2 - mutual))
+            yield k, m, a, n, error
 
 
 if __name__ == "__main__":
-    m = a = n = np.where(OFF, 0.25, 0.0)
-    print("cycles      rho   largest error in the likelihood equations")
-    for k in range(1, 1001):
-        m, a, n = cycle(m, a, n)
-        if k in (10, 20, 30, 40, 60, 100, 1000):
-            rho = np.log(m[2, 1] * n[2, 1] / (a[2, 1] * a[1, 2]))
-            p = m + a
-            error = max(abs(p.sum(1) - OUT).max(), abs(p.sum(0) - INTO).max(), abs(m.sum() / 2 - MUTUAL))
-            print(f"{k:6d} {rho:8.4f}   {error:.1e}")
+    print("Sampson's data\ncycles      rho   largest error in the likelihood equations")
+    for k, m, a, n, error in run(SAMPSON, (10, 20, 30, 40, 60, 100, 1000)):
+        rho = np.log(m[2, 1] * n[2, 1] / (a[2, 1] * a[1, 2]))
+        print(f"{k:6d} {rho:8.4f}   {error:.1e}")
+    rng = np.random.default_rng(1981)
+    worst = {}
+    for _ in range(25):
+        x = rng.integers(0, 2, (4, 4)) * ~np.eye(4, dtype=bool)
+        for k, *_, error in run(x, (30, 300, 3000)):
+            worst[k] = max(worst.get(k, 0), error)
+    print("25 random digraphs with four nodes\ncycles   largest error in the likelihood equations")
+    for k, error in worst.items():
+        print(f"{k:6d}   {error:.1e}")
