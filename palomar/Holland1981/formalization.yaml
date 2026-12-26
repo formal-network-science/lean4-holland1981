@@ -123,14 +123,15 @@ related_formalizations:
 
 status:
   scope: >-
-    Every mathematical claim of the paper is formalized and proved: its equations (1)-(79), the special cases of Table 1, the claims of its running text, the numbers of Figures 2, 3,
-    5 and 6 and of Tables 2 to 8 that it computes from its data, with the errors in the printed
-    numbers corrected. The two theorems of other works that its claims use are proved, the one on
-    unbiased tests for finite sample spaces. Not formalized: the chi-squared approximation of the
-    likelihood ratio, which the paper supports by simulation only; the asymptotic normality of the
-    triad census, which it assumes; the simulations of Table 2; the expected triad counts and the values
-    of tau of Tables 3 and 8, which come from a method of other work; the substantive interpretation of
-    the data; and the works cited for context.
+    Every mathematical claim of the paper is formalized and proved: its equations (1)-(79), the special
+    cases of Table 1, the claims of its running text, the numbers of Figures 2, 3, 5 and 6 and of Tables
+    2 to 8 that it computes from its data, with the errors in the printed numbers corrected. The two
+    theorems of other works that its claims use are proved, the one on unbiased tests for finite sample
+    spaces. Not formalized: the chi-squared approximation of the likelihood ratio, which the paper
+    supports by simulation only; the asymptotic normality of the triad census, which it assumes; the
+    simulations of Table 2; the expected triad counts and the values of tau of Tables 3 and 8, which
+    come from a method of other work; the substantive interpretation of the data; and the works cited
+    for context.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
