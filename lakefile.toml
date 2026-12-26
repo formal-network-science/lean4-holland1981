@@ -1,0 +1,47 @@
+name = "Holland1981"
+version = "0.1.0"
+keywords = ["math", "network-science"]
+description = "A Lean 4 formalization of Holland, Leinhardt 1981, An Exponential Family of Probability Distributions for Directed Graphs"
+defaultTargets = ["Holland1981", "Palomar"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+maxSynthPendingDepth = 3
+
+# The root of the collection: the shared library of network science.
+[[require]]
+name = "NetworkScience"
+git = "https://github.com/formal-network-science/lean4-netsci"
+rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+
+# The hub of this paper: The statistics of networks.
+[[require]]
+name = "NetSciStatistics"
+git = "https://github.com/formal-network-science/lean4-netsci-statistics"
+rev = "616dabd95a70758dbcc73499531117f33c677abe"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+# Every module of the project is in Holland1981/, but its Challenge and its Solution, which are in
+# palomar/ (lean4-netsci, docs/CONVENTIONS.md, Sections 2 and 3). Lake fails on a glob whose
+# directory, or a root whose file, does not exist.
+
+# The paper's library, in the namespace Holland1981: general mathematics in Holland1981/Basic/, the
+# results the paper cites in Holland1981/External/, the definitions of the Challenge in
+# Holland1981/Defs.lean, and the paper's sections.
+[[lean_lib]]
+name = "Holland1981"
+globs = ["Holland1981.+"]
+
+# The paper's Challenge and Solution, the modules Holland1981.Challenge and Holland1981.Solution of
+# the source directory palomar/ (Comparator: palomar/Holland1981/comparator.json). Declared last:
+# Lake gives a module to the last library whose patterns match it, and the glob above matches
+# these names when the paper's name is the root.
+[[lean_lib]]
+name = "Palomar"
+srcDir = "palomar"
+roots = ["Holland1981.Challenge", "Holland1981.Solution"]
