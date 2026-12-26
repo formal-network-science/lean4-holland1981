@@ -63,10 +63,14 @@ if __name__ == "__main__":
     print("100 p, truncated (Table 4):")
     print(np.floor(100 * p + 1e-9).astype(int))
     for t in (0.9, 0.7):
-        cells = [(i + 1, j + 1, round(residual[i, j], 4)) for i, j in np.argwhere(residual > t)]
+        cells = [(int(i) + 1, int(j) + 1, float(round(residual[i, j], 4))) for i, j in np.argwhere(residual > t)]
         print(f"residuals above {t}: {len(cells)} of {X.sum()} ties", cells if t == 0.9 else "")
-    near = [(i + 1, j + 1, round(residual[i, j], 4)) for i, j in np.argwhere(abs(residual - 0.7) < 0.01)]
+    near = [(int(i) + 1, int(j) + 1, float(round(residual[i, j], 4)))
+            for i, j in np.argwhere(abs(residual - 0.7) < 0.01)]
     print("residuals near .70:", near)
+    digits = np.floor(10 * residual[X == 1] + 1e-9).astype(int)
+    print("ties by the first digit of the residual, 9 to 5 (Table 6):", [int((digits == d).sum()) for d in range(9, 4, -1)])
+    print(f"smallest residual {residual.min():.4f}")
     mutual = (X * X.T).sum() / 2
     asymmetric = X.sum() - 2 * mutual
     null = G * (G - 1) / 2 - mutual - asymmetric
