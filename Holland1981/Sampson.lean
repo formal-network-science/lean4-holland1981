@@ -2,6 +2,7 @@ module
 
 public import Holland1981.Simulation
 public import Holland1981.TriadCensus
+import Holland1981.Basic.Probability.ChiSquaredOne
 import Holland1981.Sampson.Logarithms
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -137,7 +138,8 @@ private lemma IsSampsonFit.near₁ (h : IsSampsonFit (H₁ 18) t π) :
   h.near mem_H₁_iff isNearMax_zeroParams h.rho_eq_zero
 
 /-- **p. 47** (`holland1981:table:7:exists`): the estimates exist under `H₃` and under `H₁`, with
-`β̂₁ = -∞`, the value required for `p̂_{+1} = X_{+1} = 0`. -/
+`β̂₁ = -∞`. No finite value of `β₁` is possible, since `X_{+1} = 0`
+(`not_isMLE_of_inDegree_eq_zero`). -/
 theorem exists_isSampsonFit : (∃ t π, IsSampsonFit (H₃ 18) t π) ∧ ∃ t π, IsSampsonFit (H₁ 18) t π :=
   ⟨exists_isSampsonFit_of_isNearMax mem_H₃_iff isClosed_univ isNearMax_freeParams,
     exists_isSampsonFit_of_isNearMax mem_H₁_iff isClosed_singleton isNearMax_zeroParams⟩
@@ -264,7 +266,8 @@ theorem exp_table7 : |Real.exp 3.10 - 22.2| ≤ 0.05 := by
   norm_num at h8 h9 ⊢
   constructor <;> linarith
 
-/-- The odds ratio of Eq. (17) at the estimates (`holland1981:table:7:odds-ratio-exact`) is 23.4. -/
+/-- The odds ratio of Eq. (17) at the estimates (`holland1981:table:7:odds-ratio-exact`) is 23.4,
+for two nodes other than node 1. -/
 theorem odds_ratio_sampson {t : Tables 18} {π : Params 18} (h : IsSampsonFit (H₃ 18) t π)
     {i j : Fin 18} (hij : i ≠ j) (hi : i ≠ 0) (hj : j ≠ 0) :
     |t.m i j * t.n i j / (t.a i j * t.a j i) - 23.4| ≤ 0.05 := by
@@ -363,7 +366,7 @@ theorem table7_beta_monotone {t : Tables 18} {π : Params 18} (h : IsSampsonFit 
 /-- **p. 47** (`holland1981:table:7:rho-zero`): under `ρ = 0` the estimates of the relative
 attractiveness of nodes 16 and 18 differ little, by .026, and in the opposite direction: node 16 is
 the more attractive one. The paper says that assuming `ρ = 0` would imply no difference between the
-two. That holds when the `α_i` are assumed to be zero too (`beta_eq_of_inDegree_eq`), not for the
+two. That holds when the `α_i` are assumed to be zero too (`table7_rho_alpha_zero`), not for the
 estimates under `H₁`. -/
 theorem table7_rho_zero {t : Tables 18} {π : Params 18} (h : IsSampsonFit (H₁ 18) t π) :
     |π.β 15 - π.β 17 - 0.026| ≤ 0.001 := by
@@ -382,6 +385,16 @@ theorem table7_rho_zero {t : Tables 18} {π : Params 18} (h : IsSampsonFit (H₁
   rw [e2] at h5
   rw [abs_le]
   constructor <;> linarith
+
+/-- **p. 47** (`holland1981:table:7:rho-alpha-zero`): under `ρ = 0` and `α_i = 0` there are
+estimates, and nodes 16 and 18 have the same estimated probability of being chosen by each of the
+other nodes, since both have the in-degree 3. -/
+theorem table7_rho_alpha_zero : (∃ t, IsFit {π | π ∈ H₁ 18 ∧ ∀ i, π.α i = 0} sampson t) ∧
+    ∀ t, IsFit {π | π ∈ H₁ 18 ∧ ∀ i, π.α i = 0} sampson t → ∀ i, i ≠ 15 → i ≠ 17 →
+      t.m i 15 + t.a i 15 = t.m i 17 + t.a i 17 := by
+  refine ⟨exists_isFit_columns _, fun t h i hi hi' ↦ ?_⟩
+  rw [h.tie_columns hi, h.tie_columns hi',
+    show inDegree sampson 15 = inDegree sampson 17 by decide +kernel]
 
 /-- **p. 47** (`holland1981:table:7:alpha-monotone`): the estimates `α̂_i` are not monotonically
 related to the out-degrees `X_{i+}`. Node 14 has a smaller out-degree and a larger estimate than
@@ -500,8 +513,8 @@ theorem table5_eq (i j : Fin 18) : table5 i j = 100 * entry sampson i j - table4
   exact h i j
 
 /-- **Table 6** (`holland1981:table:6`), p. 46: the numbers of residuals of Table 5 with each tenths
-digit, from 9 down to -4, with the digit 0 for the negative residuals only, and their percentages,
-rounded, which add up to 101. -/
+digit, from 9 down to -4, and their percentages, rounded, which add up to 101. No positive residual
+has a digit below 5, and the digit 0 belongs to the 22 negative residuals above -.10. -/
 theorem table6 :
     (fun d : Fin 10 ↦ #{e : Fin 18 × Fin 18 | e.1 ≠ e.2 ∧ 10 * (d : ℤ) ≤ table5 e.1 e.2 ∧
         table5 e.1 e.2 < 10 * d + 10 ∧ table5 e.1 e.2 ≠ 0}) = ![0, 0, 0, 0, 0, 1, 17, 18, 14, 6] ∧
@@ -727,11 +740,33 @@ private lemma chiSquared_one_real_Ici_le {c : ℝ} (hc : 1 ≤ c) :
   exact ENNReal.toReal_le_of_le_ofReal (by positivity) h1
 
 /-- **p. 47** (`holland1981:llr:sampson:significance`): referred to the chi-squared distribution
-with one degree of freedom, this value is significant at the usual levels. -/
+with one degree of freedom, this value is significant at the usual levels: the values from 30.40 on
+have a probability below .001. -/
 theorem chiSquared_one_llr : (chiSquared 1).real (Set.Ici 30.40) < 0.001 := by
   refine (chiSquared_one_real_Ici_le (by norm_num)).trans_lt ?_
   have h1 : 2.7 ^ 15 ≤ Real.exp (30.40 / 2) := by
     refine le_trans ?_ (Real.exp_le_exp.2 (by norm_num : ((15 : ℕ) : ℝ) * 1 ≤ 30.40 / 2))
+    rw [Real.exp_natCast_mul]
+    gcongr
+    linarith [Real.exp_one_gt_d9]
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (Real.exp_pos _)]
+  norm_num at h1 ⊢
+  linarith
+
+/-- **p. 44** (`holland1981:table:3:intran`): the value `τ(intran) = -4.92` is significantly
+negative: the standard normal distribution gives the values up to it a probability below .0001. -/
+theorem table3_intran : (gaussianReal 0 1).real (Set.Iic (-4.92)) < 0.0001 := by
+  have h : (gaussianReal 0 1).real (Set.Iic (-4.92)) ≤
+      (chiSquared 1).real (Set.Ici (4.92 ^ 2)) := by
+    rw [chiSquared, Nat.cast_one, ← map_sq_gaussianReal, map_measureReal_apply (by fun_prop)
+      measurableSet_Ici]
+    refine measureReal_mono fun x hx ↦ ?_
+    have hx : x ≤ -4.92 := hx
+    show (4.92 : ℝ) ^ 2 ≤ x ^ 2
+    nlinarith
+  refine (h.trans (chiSquared_one_real_Ici_le (by norm_num))).trans_lt ?_
+  have h1 : 2.7 ^ 12 ≤ Real.exp (4.92 ^ 2 / 2) := by
+    refine le_trans ?_ (Real.exp_le_exp.2 (by norm_num : ((12 : ℕ) : ℝ) * 1 ≤ 4.92 ^ 2 / 2))
     rw [Real.exp_natCast_mul]
     gcongr
     linarith [Real.exp_one_gt_d9]

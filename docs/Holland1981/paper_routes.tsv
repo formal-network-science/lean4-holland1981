@@ -84,6 +84,7 @@ holland1981:eq:28:H2	claim	0
 holland1981:eq:28:H0	claim	0	
 holland1981:eq:54	equation	0	
 holland1981:eq:54:exists	claim	0	
+holland1981:eq:54:limits	claim	0	
 holland1981:eq:54:tables	claim	1	holland1981:eq:54
 holland1981:eq:54:columns	claim	0	
 holland1981:eq:54:columns-equal	claim	0	
@@ -120,12 +121,14 @@ holland1981:eq:63:moments	claim	0
 holland1981:fig:5:margins	claim	0	
 holland1981:table:3	claim	0	
 holland1981:table:3:ratios	claim	1	holland1981:table:3
+holland1981:table:3:intran	claim	0	
 holland1981:table:7:exists	claim	0	
 holland1981:table:7:values	claim	0	
 holland1981:table:7:odds-ratio	claim	0	
 holland1981:table:7:odds-ratio-exact	claim	0	
 holland1981:table:7:beta-monotone	claim	1	holland1981:table:7:values
 holland1981:table:7:rho-zero	claim	0	
+holland1981:table:7:rho-alpha-zero	claim	1	holland1981:eq:54:limits
 holland1981:table:7:alpha-monotone	claim	1	holland1981:table:7:values
 holland1981:table:4:values	claim	0	
 holland1981:table:4:margins	claim	0	

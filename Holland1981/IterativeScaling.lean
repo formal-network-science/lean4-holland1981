@@ -109,7 +109,12 @@ theorem tables_zero (g : ℕ) : tables (⟨0, 0, 0, 0⟩ : Params g) =
 
 /-- **p. 40** (`holland1981:scaling`): the algorithm of Eqs. (31)–(41) converges to the maximum
 likelihood estimates, from every start that satisfies Eqs. (22)–(24). The limits satisfy the
-likelihood equations (28)–(30). -/
+likelihood equations (28)–(30).
+
+Departure from the paper: the paper refers to the methods of Darroch and Ratcliff (1972), whose
+theorem needs a positive solution of the constraints. A digraph need not give them one, so the
+proof uses the observed digraph itself, denominators that may exceed the current values, and the
+divergence of a cluster point from the iterates (`GeneralizedIterativeScaling`). -/
 theorem cycle_tendsto (x : AdjMatrix g) : ∃ t, IsFit (H₃ g) x t ∧
     (mutuals x = ∑ i, ∑ j with i < j, t.m i j ∧ (∀ i, outDegree x i = ∑ j, (t.m i j + t.a i j)) ∧
       ∀ j, inDegree x j = ∑ i, (t.m i j + t.a i j)) ∧
@@ -141,7 +146,9 @@ theorem IsFit.eq_zero_of_inDegree {x : AdjMatrix g} {t : Tables g} (h : IsFit (H
 /-! ### The algorithms for the submodels -/
 
 /-- **p. 40** (`holland1981:scaling:H1`): without the mutual step, the algorithm converges to the
-maximum likelihood estimates for the submodel `ρ = 0`, from every start in the submodel. -/
+maximum likelihood estimates for the submodel `ρ = 0`, from every start in the submodel.
+
+Departure from the paper: as for `cycle_tendsto`. -/
 theorem cycle_H₁_tendsto (x : AdjMatrix g) : ∃ t, IsFit (H₁ g) x t ∧
     ((∀ i, outDegree x i = ∑ j, (t.m i j + t.a i j)) ∧
       ∀ j, inDegree x j = ∑ i, (t.m i j + t.a i j)) ∧
@@ -156,7 +163,9 @@ theorem cycle_H₁_tendsto (x : AdjMatrix g) : ∃ t, IsFit (H₁ g) x t ∧
 
 /-- **p. 41** (`holland1981:scaling:H2`): without the column step, the algorithm converges to the
 maximum likelihood estimates for the submodel `β_j = 0`, from every start in the submodel, the
-values `m_ij = a_ij = n_ij = .25` among them. -/
+values `m_ij = a_ij = n_ij = .25` among them.
+
+Departure from the paper: as for `cycle_tendsto`. -/
 theorem cycle_H₂_tendsto (x : AdjMatrix g) : ∃ t, IsFit (H₂ g) x t ∧
     (mutuals x = ∑ i, ∑ j with i < j, t.m i j ∧ ∀ i, outDegree x i = ∑ j, (t.m i j + t.a i j)) ∧
     ∀ π₀ : Params g, π₀.β = 0 → TendsToTables
@@ -214,7 +223,9 @@ theorem tiesOf_tables_zero (g : ℕ) : tiesOf (tables (⟨0, 0, 0, 0⟩ : Params
   ext i j <;> simp only [tables_zero, tiesOf, eq_comm (a := j)] <;> split_ifs <;> norm_num
 
 /-- **p. 40** (`holland1981:scaling:ties`): the algorithm of Eqs. (47)–(53) converges to the
-estimates `p̂_ij` and `q̂_ij` of the submodel `ρ = 0`, from every start in the submodel. -/
+estimates `p̂_ij` and `q̂_ij` of the submodel `ρ = 0`, from every start in the submodel.
+
+Departure from the paper: as for `cycle_tendsto`. -/
 theorem tieCycle_tendsto (x : AdjMatrix g) : ∃ t, IsFit (H₁ g) x t ∧
     ∀ π₀ : Params g, π₀.ρ = 0 → ∀ i j,
       Tendsto (fun k ↦ ((tieCycle x)^[k] (tiesOf (tables π₀))).p i j) atTop
@@ -227,6 +238,105 @@ theorem tieCycle_tendsto (x : AdjMatrix g) : ∃ t, IsFit (H₁ g) x t ∧
   obtain ⟨t', π', hπ', hx', hlim⟩ := exists_tendsto_tieCycle x hπ₀
   rw [hπ.unique hπ' hx hx']
   exact hlim
+
+/-! ### The submodels in which a tie depends on one of its two nodes only -/
+
+/-- The digraph with every edge reversed. -/
+def reversed (x : AdjMatrix g) : AdjMatrix g := ⟨fun i j ↦ x.1 j i, fun i ↦ x.2 i⟩
+
+/-- The arrays of the dyads of the reversed digraph. -/
+def Tables.reversed (t : Tables g) : Tables g := ⟨t.m, fun i j ↦ t.a j i, t.n⟩
+
+/-- The parameters with productivity and attractiveness exchanged. -/
+def Params.reversed (π : Params g) : Params g := ⟨π.ρ, π.θ, π.β, π.α⟩
+
+/-- Exchanging the `α_i` with the `β_j` reverses the digraph. -/
+theorem tables_reversed (π : Params g) : tables π.reversed = (tables π).reversed := by
+  have h : ∀ i j, kappa ⟨π.ρ, π.θ, π.β, π.α⟩ i j = kappa π i j := fun i j ↦ by
+    simp only [kappa]
+    ring_nf
+  ext i j <;> simp only [tables, h, Tables.reversed, Params.reversed, kappa_comm π j i,
+    eq_comm (a := j)] <;> ring_nf
+
+/-- The probability of the reversed digraph with the arrays of its dyads. -/
+theorem dyadProb_reversed (t : Tables g) (x : AdjMatrix g) :
+    dyadProb t.reversed (reversed x) = dyadProb t x := by
+  have h : ∀ i j, entry (reversed x) i j = entry x j i := fun _ _ ↦ rfl
+  simp only [dyadProb, Tables.reversed, h, prod_filter]
+  congr 1
+  · congr 1
+    · simp only [mul_comm]
+    · rw [Finset.prod_comm (f := fun i j ↦ if j ≠ i then _ else _)]
+      simp only [ne_comm]
+  · simp only [mul_comm]
+
+/-- The estimates for the reversed digraph. -/
+theorem IsFit.reversed {H : Set (Params g)} {x : AdjMatrix g} {t : Tables g} (h : IsFit H x t) :
+    IsFit (Params.reversed ⁻¹' H) (Holland1981.reversed x) t.reversed := by
+  have hp : ∀ π : Params g, p1 π.reversed (Holland1981.reversed x) = p1 π x := fun π ↦ by
+    rw [p1_eq_dyadProb, tables_reversed, dyadProb_reversed, ← p1_eq_dyadProb]
+  obtain ⟨ht, ⟨π, hπ, hlim⟩, hx⟩ := h
+  refine ⟨⟨ht.m_comm, ht.n_comm, ht.diag, fun i j ↦ ⟨(ht.nonneg i j).1, (ht.nonneg j i).2.1,
+    (ht.nonneg i j).2.2⟩, fun i j hij ↦ ?_⟩, ⟨fun k ↦ (π k).reversed, hπ, fun i j ↦ ?_⟩, ?_⟩
+  · have := ht.sum_eq_one i j hij
+    simp only [Tables.reversed]
+    linarith
+  · simp only [tables_reversed]
+    exact ⟨(hlim i j).1, (hlim j i).2.1, (hlim i j).2.2⟩
+  · rw [dyadProb_reversed]
+    convert hx using 1
+    ext y
+    exact ⟨fun ⟨π, hπ, e⟩ ↦ ⟨π.reversed, hπ, (hp π.reversed).symm.trans e⟩,
+      fun ⟨π, hπ, e⟩ ↦ ⟨π.reversed, hπ, (hp π).trans e⟩⟩
+
+/-- **Eq. (54)** (`holland1981:eq:54:limits`), p. 41, for every digraph: the estimated probability
+of a tie from `i` under `H₀` is `X_{i+} / (g - 1)`, also when it is 0 or 1 and the estimate of `α_i`
+is infinite. -/
+theorem IsFit.tie_H₀ {x : AdjMatrix g} {t : Tables g} (h : IsFit (H₀ g) x t) {i j : Fin g}
+    (hij : i ≠ j) : t.m i j + t.a i j = outDegree x i / (g - 1) := by
+  have hH : H₀ g = H₃ g ∩ submodel g False False :=
+    Set.ext fun π ↦ ⟨fun h ↦ ⟨h.1, fun _ ↦ h.2.2, fun _ ↦ h.2.1⟩,
+      fun h ↦ ⟨h.1, h.2.2 id, h.2.1 id⟩⟩
+  rw [hH] at h
+  obtain ⟨⟨π, hπ, hlim⟩, hx⟩ := isFit_iff.1 h
+  have h1 : ∀ k, i ≠ k → t.m i k + t.a i k = t.m i j + t.a i j := fun k hik ↦ by
+    refine tendsto_nhds_unique ((hlim i k).1.add (hlim i k).2.1) ?_
+    refine ((hlim i j).1.add (hlim i j).2.1).congr fun n ↦ ?_
+    have hβ := (hπ n).1 id
+    have hρ := (hπ n).2 id
+    rw [(ties_of_rho_eq_zero hρ hij).1, (ties_of_rho_eq_zero hρ hik).1, hβ, hβ]
+  have hg : (g : ℝ) - 1 ≠ 0 := by
+    have : 2 ≤ g := by have := i.2; have := j.2; have := Fin.val_ne_of_ne hij; omega
+    have : (2 : ℝ) ≤ g := by exact_mod_cast this
+    linarith
+  rw [eq_div_iff hg, hx.outDegree_eq i, ← add_sum_erase _ _ (mem_univ i),
+    sum_congr rfl fun k hk ↦ h1 k (ne_of_mem_erase hk).symm]
+  have h4 := h.isDyadLaw.diag i
+  rw [h4.1, h4.2.1, sum_const, card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin,
+    nsmul_eq_mul, Nat.cast_pred i.pos]
+  ring
+
+/-- The estimated probability of a tie to `j` under `ρ = 0` and `α_i = 0` is `X_{+j} / (g - 1)`, by
+the reversal of the digraph. -/
+theorem IsFit.tie_columns {x : AdjMatrix g} {t : Tables g}
+    (h : IsFit {π | π ∈ H₁ g ∧ ∀ i, π.α i = 0} x t) {i j : Fin g} (hij : i ≠ j) :
+    t.m i j + t.a i j = inDegree x j / (g - 1) := by
+  have h1 : Params.reversed ⁻¹' {π | π ∈ H₁ g ∧ ∀ i, π.α i = 0} = H₀ g := Set.ext fun π ↦
+    ⟨fun ⟨⟨⟨h, h'⟩, hρ⟩, hα⟩ ↦ ⟨⟨h', h⟩, hρ, hα⟩, fun ⟨⟨h, h'⟩, hρ, hα⟩ ↦ ⟨⟨⟨h', h⟩, hρ⟩, hα⟩⟩
+  have h2 := IsFit.tie_H₀ (h1 ▸ h.reversed) hij.symm
+  rw [h.isDyadLaw.m_comm i j]
+  exact h2
+
+/-- There are estimates of the probabilities under `ρ = 0` and `α_i = 0`. -/
+theorem exists_isFit_columns (x : AdjMatrix g) :
+    ∃ t, IsFit {π | π ∈ H₁ g ∧ ∀ i, π.α i = 0} x t := by
+  obtain ⟨t, h, -⟩ := exists_isFit_cycleOf (reversed x) ![.row, .normalizing] (m₀ := 1) rfl ⟨0, rfl⟩
+    (B := False) (R := False) (by simp) (by simp)
+  have h1 : Params.reversed ⁻¹' (H₃ g ∩ submodel g False False) =
+      {π | π ∈ H₁ g ∧ ∀ i, π.α i = 0} := Set.ext fun π ↦
+    ⟨fun ⟨⟨h, h'⟩, hα, hρ⟩ ↦ ⟨⟨⟨h', h⟩, hρ id⟩, hα id⟩,
+      fun ⟨⟨⟨h, h'⟩, hρ⟩, hα⟩ ↦ ⟨⟨h', h⟩, fun _ ↦ hα, fun _ ↦ hρ⟩⟩
+  exact ⟨t.reversed, h1 ▸ h.reversed⟩
 
 /-! ### The second algorithm as iterative proportional fitting -/
 

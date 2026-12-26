@@ -121,8 +121,9 @@ theorem exists_normalized (π : Params 18) : ∃ π' : Params 18, π'.ρ = π.ρ
 
 /-! ### The likelihood near a member -/
 
-/-- `π₀` nearly satisfies the likelihood equations for Sampson's data with `ρ` in `C` and `β₁ = -∞`,
-and the probabilities of the values of the dyads are not small. -/
+/-- `π₀` nearly satisfies the likelihood equations for Sampson's data with `ρ` in `C` and `β₁ = -∞`.
+The probabilities of the values `(1, 0)` and `(0, 0)` of a dyad are at least 1/200, except for the
+ties to node 1, and so is the probability that one dyad is mutual, when `ρ` can vary. -/
 structure IsNearMax (C : Set ℝ) (π₀ : Params 18) : Prop where
   rho_mem : π₀.ρ ∈ C
   sum_α : ∑ i, π₀.α i = 0
@@ -159,8 +160,8 @@ private lemma relEntropy_le_sum (π π₀ : Params 18) {i j : Fin 18} (hij : i �
   · rw [relEntropy_comm]
     exact h j i h'
 
-/-- The likelihood decreases linearly with the largest change `δ` of a natural parameter, but for
-tiny changes. -/
+/-- The logarithm of the likelihood decreases at least linearly with a bound `δ` for the changes of
+the natural parameters, but for tiny changes. -/
 theorem IsNearMax.exists_log_lik_sub_le {C : Set ℝ} {π₀ : Params 18} (h₀ : IsNearMax C π₀)
     {π : Params 18} (hρ : π.ρ ∈ C) (hα : ∑ i, π.α i = 0) (hβ : ∑ j with j ≠ 0, π.β j = 0) :
     ∃ δ, |π.ρ - π₀.ρ| ≤ δ ∧ (∀ i j, i ≠ j → |logOdds 0 π i j - logOdds 0 π₀ i j| ≤ δ) ∧

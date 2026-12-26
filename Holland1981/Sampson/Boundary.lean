@@ -297,8 +297,8 @@ theorem isFit_limitTables (hg : 0 < g) (hx : inDegree x z = 0) {H : Set (Params 
     rw [← p1_eq_dyadProb]
     exact hb ⟨F s, hF s, rfl⟩
 
-/-- If the arrays with `β_z = -∞` give the least upper bound of the likelihood, they maximize the
-likelihood among such arrays. -/
+/-- The arrays that give the least upper bound of the likelihood give the data at least the
+likelihood of any arrays with `β_z = -∞` and `ρ` in `C`. -/
 theorem dyadProb_limitTables_le (hg : 0 < g) {H : Set (Params g)} {C : Set ℝ}
     (hH : ∀ π, π ∈ H ↔ π ∈ H₃ g ∧ π.ρ ∈ C) {t : Tables g} (h : IsFit H x t) {π : Params g}
     (hρ : π.ρ ∈ C) : dyadProb (limitTables z π) x ≤ dyadProb t x := by
