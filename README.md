@@ -1,5 +1,7 @@
 # Holland, Leinhardt 1981, in Lean
 
+[![Lean Action CI](https://github.com/formal-network-science/lean4-holland1981/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-network-science/lean4-holland1981/actions/workflows/lean_action_ci.yml)
+
 A Lean 4 formalization of Paul W. Holland and Samuel Leinhardt (1981), "An Exponential Family of
 Probability Distributions for Directed Graphs", Journal of the American Statistical Association 76,
 33–50, <https://doi.org/10.1080/01621459.1981.10477598>. It belongs to the hub
