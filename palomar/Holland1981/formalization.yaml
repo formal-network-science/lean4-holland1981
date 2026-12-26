@@ -1,0 +1,279 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Holland, Leinhardt 1981: the p1 distribution for directed graphs"
+  description: >-
+    A Lean 4 formalization of Holland and Leinhardt, "An exponential family of probability
+    distributions for directed graphs" (Journal of the American Statistical Association 76, 1981),
+    which introduces the p1 distribution: a random directed graph with independent dyads, with
+    parameters for reciprocity, for density, and for the productivity and the attractiveness of each
+    node.
+
+
+    Proved: the null expected values of the number of mutual pairs and of the variance of the
+    in-degrees; that p1 is the family with independent dyads whose natural parameters are restricted
+    as in the paper, and that its parameters are identified for at least three nodes; the likelihood
+    equations; the convergence of the paper's two iterative scaling algorithms, for every observed
+    graph; the estimates in closed form; the uniformly most powerful unbiased conditional tests of
+    reciprocity and of the fit of p1; the classification of the triads and the chi-squared law of the
+    maximal standardized triad statistic for a normal triad census; the numbers for Sampson's data;
+    and the bivariate distribution for two relations.
+
+
+    The two cited theorems that the paper uses, on iterative scaling (Darroch and Ratcliff) and on
+    unbiased tests (Lehmann), are proved, the second for finite sample spaces. Some printed numbers
+    are corrected. The approximations that the paper supports by simulation or assumes, the
+    simulations themselves, the expected triad counts taken from other work and the substantive
+    interpretation of the data are not formalized.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["math.ST", "stat.ME", "physics.soc-ph"]
+  msc2020: ["62H22", "62B05", "62F03", "62F10", "62H17", "05C20", "05C80", "91D30"]
+
+sources:
+  - title: "An exponential family of probability distributions for directed graphs"
+    authors:
+      - "Paul W. Holland"
+      - "Samuel Leinhardt"
+    id: "doi:10.1080/01621459.1981.10477598"
+    type: "article"
+    location: "Journal of the American Statistical Association 76 (1981), 33-50"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "Generalized iterative scaling for log-linear models"
+    authors:
+      - "J. N. Darroch"
+      - "D. Ratcliff"
+    id: "doi:10.1214/aoms/1177692379"
+    type: "article"
+    location: "The Annals of Mathematical Statistics 43 (1972), 1470-1480"
+    relationship: "formalizes"
+    note: >-
+      Theorem 1 and Corollary 2, for constraints with a positive solution, by the source's argument
+      (the divergence of a solution from the iterates decreases) but for the identification of the
+      limit. The convergence of the paper's algorithms uses an extension by the same argument, in which
+      the solution is only nonnegative and the denominators may exceed the current values: a single
+      graph need not give a positive solution.
+  - title: "Testing Statistical Hypotheses"
+    authors:
+      - "E. L. Lehmann"
+      - "Joseph P. Romano"
+    id: "doi:10.1007/978-3-030-70578-7"
+    type: "book"
+    location: "4th edition, Springer, 2022; the paper cites Chapter 4, Theorem 3, p. 134 of the edition of 1959, by Lehmann"
+    relationship: "adapts"
+    note: >-
+      The uniformly most powerful unbiased test of a point null hypothesis on one parameter of an
+      exponential family, for finite sample spaces and the full parameter space. No edition was
+      available: the statement follows Theorem 4.4.1 of the third edition (2005) as reproduced in the
+      literature. The proof follows the usual argument (completeness of the
+      conditioning statistic, and the generalized Neyman-Pearson lemma on each fiber).
+  - title: "Stochastic blockmodels: First steps"
+    authors:
+      - "Paul W. Holland"
+      - "Kathryn Blackmond Laskey"
+      - "Samuel Leinhardt"
+    id: "doi:10.1016/0378-8733(83)90021-7"
+    type: "article"
+    location: "Social Networks 5 (1983), 109-137"
+    relationship: "background"
+    note: >-
+      Footnote 1 on p. 131 corrects the estimate 3.10 of rho on p. 45 of the paper to the 3.14 of its
+      Table 7. The maximum likelihood estimate is 3.153.
+
+related_formalizations:
+  - id: "https://github.com/formal-network-science/lean4-holland1983"
+    relationship: "adapts"
+    note: >-
+      Lean 4, by the same maintainer: Holland, Laskey and Leinhardt (1983), whose stochastic
+      blockmodels extend the p1 distribution. It proves some results of the present paper that it
+      cites: the form of p1 with independent dyads, the expected number of mutual pairs given the
+      out-degrees, and the likelihood ratio 30.41 and the estimate 3.153 of rho for Sampson's data. The
+      proofs here of sums over dyads, of the likelihood equations of a finite exponential family, of the
+      null expected values and of the likelihood ratio for Sampson's data adapt its code.
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "independent"
+    note: >-
+      Lean 4, TauCeti/Statistics/Testing/Conditional.lean: uniformly most powerful unbiased conditional
+      tests, one-sided and two-sided, in exponential families with nuisance parameters, on general sample
+      spaces. It has no networks and no iterative scaling. Not used for the proofs.
+  - id: "https://github.com/StatLean/Stat-Lean"
+    relationship: "independent"
+    note: >-
+      Lean 4, StatLean/HypothesisTesting/Unbiased/MultiparamUMPU.lean: the four uniformly most powerful
+      unbiased tests of one parameter of an exponential family, on general sample spaces. It has no
+      networks and no iterative scaling. Not used for the proofs.
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "independent"
+    note: >-
+      Lean 4, PaperLib/Probability/Combinatorics/ExponentialRandomGraph.lean: exponential random graph
+      models of undirected graphs. It has no reciprocity and no parameters of the nodes. Not used for the
+      proofs.
+  - id: "https://github.com/google-deepmind/formal-papers-2026"
+    relationship: "independent"
+    note: >-
+      Lean 4: a definition of exponential random graph models that covers directed graphs. Not used for
+      the proofs.
+
+status:
+  scope: >-
+    Every mathematical claim of the paper is formalized and proved: its equations (1)-(79), the special cases of Table 1, the claims of its running text, the numbers of Figures 2, 3,
+    5 and 6 and of Tables 2 to 8 that it computes from its data, with the errors in the printed
+    numbers corrected. The two theorems of other works that its claims use are proved, the one on
+    unbiased tests for finite sample spaces. Not formalized: the chi-squared approximation of the
+    likelihood ratio, which the paper supports by simulation only; the asymptotic normality of the
+    triad census, which it assumes; the simulations of Table 2; the expected triad counts and the values
+    of tau of Tables 3 and 8, which come from a method of other work; the substantive interpretation of
+    the data; and the works cited for context.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-6"]
+      framework: "Claude Code 2.1.358 (VS Code extension)"
+      tool_setup: >-
+        The formalize-math-paper skill, version 4.8.3
+        (https://github.com/vltanh/formalize-math-paper, commit
+        0d03686b5abc473a871dae2662fafb7de110be9e): a main session that wrote the inventory, the
+        statements, the Challenge and the documents, and coordinated sub-agents of the same model:
+        provers working in parallel on parts of the library, one for the literature, one for the
+        cleanup, and independent reviewers of the statements, of the proofs against the paper, and of
+        the report and its account of the literature.
+      cost:
+        wall_time: "1.3 h elapsed; 3.1 h of sub-agent work"
+        spend_usd: "not tracked"
+        hardware: "local machine"
+      prompting_notes: >-
+        The maintainer asked for the formalization of the paper with the formalize-math-paper skill.
+  spend_usd: "not tracked"
+  notes: >-
+    The maintainer chose the paper; Claude Code with Claude Opus 5.6 wrote the formalization and the
+    documents, with independent agent reviews of the statements, the proofs and the report. No person has
+    reviewed the proofs. See docs/Holland1981/CREDITS.md in the repository at the submitted commit.
+
+fidelity:
+  divergences: >-
+    Statements. Corrected where the paper is wrong or imprecise: the identification of the parameters and
+    the claim that independent dyads are more general need at least three nodes; the estimate of rho for
+    Sampson's data is 3.153 (printed 3.10 and 3.14) and the odds ratio 23.4 (printed 22.2); the estimates
+    for nodes 16 and 18 under rho = 0 differ by .026; some residuals, decimals of Figure 3 and Table 8 and
+    one trend of Table 2 differ from the printed ones; the sum R(x, y) of the bivariate distribution runs
+    over i != j, not i < j. The convergence of the algorithms is stated for every observed graph: the
+    limits attain the least upper bound of the likelihood, and are the estimates when these exist, which
+    is not the case for the paper's data. Infinite parameters are read as limits.
+
+
+    Proofs. They follow the paper's arguments where it gives them, with one exception: the paper refers
+    the convergence to the methods of Darroch and Ratcliff, whose theorem needs a positive solution of the
+    constraints and exact scale factors; the proof uses the observed graph as a nonnegative solution,
+    allows larger denominators, and identifies the limit through positive approximations. The numbers for
+    Sampson's data are proved from rational parameters near the estimates, not by running the algorithm.
+    REPORT.md, Sections 3 and 7, gives the details.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.6 sub-agent: statements against the published pages"
+    - "Claude Opus 5.6 sub-agents: proofs against the paper's derivations and the cited sources"
+    - "Claude Opus 5.6 sub-agents: the report's findings and its account of the literature"
+  notes: >-
+    Independent agents checked every statement against the published pages while the proofs were written,
+    compared the proofs with the paper's derivations after them, and checked the report's findings
+    (recomputed numerically) and its literature against the sources. No person has reviewed the work.
+
+alignment:
+  namespace: "Holland1981Challenge"
+  statements:
+    - source: "Eqs. (6) and (7)"
+      lean: "Holland1981Challenge.equation6_7"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the expected number of mutual pairs and the expected variance of the in-degrees given the out-degrees"
+    - source: "Eqs. (9)-(25)"
+      lean: "Holland1981Challenge.p1_iff_hasDyads"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "p1 is the distribution with independent dyads and the probabilities of Eqs. (22)-(24)"
+    - source: "Eqs. (19), (20) and (22)-(25)"
+      lean: "Holland1981Challenge.restrictions_iff"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "Eqs. (22)-(24) solve the restrictions on the natural parameters"
+    - source: "p. 36, the constraint on the parameters"
+      lean: "Holland1981Challenge.p1_identifiable"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the constraint excludes no distribution, and identifies the parameters for at least three nodes, a condition that the paper leaves out"
+    - source: "Eqs. (28)-(30)"
+      lean: "Holland1981Challenge.likelihood_equations"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the maximum likelihood estimates are the solutions of the likelihood equations"
+    - source: "Section 3.1, Eqs. (31)-(41)"
+      lean: "Holland1981Challenge.iterative_scaling"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the algorithm converges for every observed graph, to the estimates when they exist, and otherwise to a limit that attains the least upper bound of the likelihood"
+    - source: "Section 3.1, Eqs. (47)-(53)"
+      lean: "Holland1981Challenge.iterative_scaling_ties"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the same for the algorithm of the submodel rho = 0"
+    - source: "Eq. (54)"
+      lean: "Holland1981Challenge.equation54"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the estimates in closed form when rho = 0 and beta_j = 0"
+    - source: "Eq. (66)"
+      lean: "Holland1981Challenge.equation66"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the estimate of rho in closed form when alpha_i = beta_j = 0"
+    - source: "p. 41, the test of H0 against H2"
+      lean: "Holland1981Challenge.umpu_reciprocity"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the uniformly most powerful unbiased test rests on the conditional distribution of M given the out-degrees"
+    - source: "p. 43, the test of delta = 0 in Eq. (61)"
+      lean: "Holland1981Challenge.umpu_goodness_of_fit"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the uniformly most powerful unbiased test rests on the conditional distribution of Z given M and the degrees"
+    - source: "p. 43 and Figure 4"
+      lean: "Holland1981Challenge.sixteen_triads"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "there are 16 nonisomorphic triads"
+    - source: "Eqs. (63) and (64)"
+      lean: "Holland1981Challenge.tau_sq_max_chiSquared"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "for a normal T the maximum of the squares of tau(w) is chi-squared, with the rank of the covariance matrix as degrees of freedom"
+    - source: "p. 47, the likelihood ratio for Sampson's data"
+      lean: "Holland1981Challenge.llr_sampson"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "the statistic is 30.41"
+    - source: "Eqs. (68)-(79)"
+      lean: "Holland1981Challenge.equation79"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "independent dyads of two relations with the restricted parameters have the bivariate distribution p1(x, y)"
+    - source: "p. 49"
+      lean: "Holland1981Challenge.bivariateP1_eq_mul"
+      module: "Holland1981.Challenge"
+      status: "proved"
+      note: "with rho_12 = theta_12 = 0 the two relations are independent"
+
+acknowledgements: >-
+  Mathlib (independence of random variables, product measures, the gamma and Gaussian distributions,
+  positive semidefinite matrices, convexity of the exponential, interval bounds of the exponential).
