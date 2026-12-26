@@ -68,15 +68,15 @@ theorem equation13 [IsProbabilityMeasure P] (hX : Measurable X) (h : HasDyads X 
     (x : AdjMatrix g) : P.real {ω | X ω = x} = dyadProb t x := by
   have h1 := (iIndepFun_iff_measureReal_eq_prod fun e : {e : Fin g × Fin g // e.1 < e.2} ↦
     (measurable_entry hX e.1.1 e.1.2).prodMk (measurable_entry hX e.1.2 e.1.1)).1 h.indep
-    (dyadEquiv g false x)
+    (Equiv.dyads (Fin g) false x)
   have h2 : ∀ ω, (∀ e : {e : Fin g × Fin g // e.1 < e.2},
-      ((X ω).1 e.1.1 e.1.2, (X ω).1 e.1.2 e.1.1) = dyadEquiv g false x e) ↔ X ω = x := fun ω ↦
-    funext_iff.symm.trans (dyadEquiv g false).injective.eq_iff
+      ((X ω).1 e.1.1 e.1.2, (X ω).1 e.1.2 e.1.1) = Equiv.dyads (Fin g) false x e) ↔ X ω = x :=
+    fun ω ↦ funext_iff.symm.trans (Equiv.dyads (Fin g) false).injective.eq_iff
   simp only [h2] at h1
-  rw [h1, dyadProb_eq_prod, prod_lt_eq_prod_subtype]
+  rw [h1, dyadProb_eq_prod, Fintype.prod_lt_eq_prod_subtype]
   refine Fintype.prod_congr _ _ fun e ↦ ?_
   rw [← h.prob_cell e.2]
-  simp only [dyadEquiv, Equiv.coe_fn_mk, Prod.mk.injEq]
+  simp only [Equiv.dyads, Equiv.coe_fn_mk, Prod.mk.injEq]
 
 /-- **p. 36, before Eq. (9)** (`holland1981:dyads-specify`): the values of `m_ij`, `a_ij` and `n_ij`
 specify the distribution of `X` completely. A random adjacency matrix has independent dyads with
@@ -99,15 +99,15 @@ theorem hasDyads_iff [IsProbabilityMeasure P] (hX : Measurable X) (ht : IsDyadLa
     fun i j hij ↦ hcell i j hij false false⟩
   · refine (iIndepFun_iff_measureReal_eq_prod fun e : {e : Fin g × Fin g // e.1 < e.2} ↦
       (measurable_entry hX e.1.1 e.1.2).prodMk (measurable_entry hX e.1.2 e.1.1)).2 fun d ↦ ?_
-    obtain ⟨x, rfl⟩ := (dyadEquiv g false).surjective d
+    obtain ⟨x, rfl⟩ := (Equiv.dyads (Fin g) false).surjective d
     have h2 : ∀ ω, (∀ e : {e : Fin g × Fin g // e.1 < e.2},
-        ((X ω).1 e.1.1 e.1.2, (X ω).1 e.1.2 e.1.1) = dyadEquiv g false x e) ↔ X ω = x := fun ω ↦
-      funext_iff.symm.trans (dyadEquiv g false).injective.eq_iff
+        ((X ω).1 e.1.1 e.1.2, (X ω).1 e.1.2 e.1.1) = Equiv.dyads (Fin g) false x e) ↔ X ω = x :=
+      fun ω ↦ funext_iff.symm.trans (Equiv.dyads (Fin g) false).injective.eq_iff
     simp only [h2]
-    rw [h, dyadProb_eq_prod, prod_lt_eq_prod_subtype]
+    rw [h, dyadProb_eq_prod, Fintype.prod_lt_eq_prod_subtype]
     refine Fintype.prod_congr _ _ fun e ↦ ?_
     rw [← hcell _ _ e.2]
-    simp only [dyadEquiv, Equiv.coe_fn_mk, Prod.mk.injEq]
+    simp only [Equiv.dyads, Equiv.coe_fn_mk, Prod.mk.injEq]
   · rcases hij.lt_or_gt with h' | h'
     · exact hcell i j h' true false
     · simpa only [and_comm, Tables.cell] using hcell j i h' false true
@@ -118,9 +118,9 @@ theorem equation14 (ht : IsDyadLaw t) (hpos : t.IsPositive) (x : AdjMatrix g) :
       ∑ i, ∑ j with j ≠ i, thetaOf t i j * entry x i j) * ∏ i, ∏ j with i < j, t.n i j := by
   have hn : 0 < ∏ i, ∏ j with i < j, t.n i j :=
     prod_pos fun i _ ↦ prod_pos fun j hj ↦ (hpos i j (ne_of_lt (by simpa using hj))).2.2
-  rw [dyadProb_eq_prod, sum_ne_eq_sum_lt, ← sum_add_distrib]
+  rw [dyadProb_eq_prod, Fintype.sum_ne_eq_sum_lt, ← sum_add_distrib]
   simp only [← sum_add_distrib, Real.exp_sum, ← prod_mul_distrib]
-  refine prod_lt_congr fun i j hij ↦ ?_
+  refine Fintype.prod_lt_congr fun i j hij ↦ ?_
   obtain ⟨hm, ha, hn⟩ := hpos i j hij.ne
   obtain ⟨-, ha', -⟩ := hpos j i hij.ne'
   have h1 : Real.exp (rhoOf t i j) = t.m i j * t.n i j / (t.a i j * t.a j i) :=

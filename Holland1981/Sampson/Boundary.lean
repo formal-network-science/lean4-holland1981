@@ -156,7 +156,7 @@ theorem log_dyadProb_limitTables (hx : inDegree x z = 0) :
     Real.log (dyadProb (limitTables z π) x) = ∑ i, ∑ j with i < j,
       (π.ρ * (entry x i j * entry x j i) + logOdds z π i j * entry x i j +
         logOdds z π j i * entry x j i - Real.log (limitKappa z π i j)) := by
-  rw [dyadProb_eq_prod, prod_lt_congr fun i j hij ↦ cell_eq_exp π hx hij.ne]
+  rw [dyadProb_eq_prod, Fintype.prod_lt_congr fun i j hij ↦ cell_eq_exp π hx hij.ne]
   simp only [← Real.exp_sum, Real.log_exp]
 
 /-- The log-likelihood in terms of the statistics. -/
@@ -179,11 +179,11 @@ private lemma log_dyadProb_eq (hx : inDegree x z = 0) :
     rw [sum_comm (f := fun j i ↦ π.β j * (entry x i j : ℝ))]
   have h3 : ∑ i, ∑ j with j ≠ i, Real.log (limitKappa z π i j) =
       2 * ∑ i, ∑ j with i < j, Real.log (limitKappa z π i j) := by
-    rw [sum_ne_eq_sum_lt]
+    rw [Fintype.sum_ne_eq_sum_lt]
     simp only [mul_sum]
-    exact sum_lt_congr fun i j _ ↦ by rw [limitKappa_comm z π j i, two_mul]
+    exact Fintype.sum_lt_congr fun i j _ ↦ by rw [limitKappa_comm z π j i, two_mul]
   rw [log_dyadProb_limitTables π hx, ← h1, h3, mul_div_cancel_left₀ _ two_ne_zero,
-    sum_ne_eq_sum_lt]
+    Fintype.sum_ne_eq_sum_lt]
   simp only [mutuals, Nat.cast_sum, Nat.cast_mul, mul_sum, sum_sub_distrib, sum_add_distrib]
   ring
 
@@ -479,10 +479,10 @@ theorem log_dyadProb_sub {z : Fin g} {x : AdjMatrix g} (hx : inDegree x z = 0) (
     refine sum_congr rfl fun i _ ↦ (sum_filter_of_ne ?_).symm
     rintro j - hj rfl
     simp [entry, x.2, limitTables] at hj
-  rw [log_dyadProb_limitTables π hx, log_dyadProb_limitTables π₀ hx, h1, sum_ne_eq_sum_lt]
+  rw [log_dyadProb_limitTables π hx, log_dyadProb_limitTables π₀ hx, h1, Fintype.sum_ne_eq_sum_lt]
   simp only [mutuals, Nat.cast_sum, Nat.cast_mul, mul_sub, mul_sum, ← sum_sub_distrib,
     ← sum_add_distrib]
-  refine sum_lt_congr fun i j hij ↦ ?_
+  refine Fintype.sum_lt_congr fun i j hij ↦ ?_
   rw [relEntropy, Real.log_div (limitKappa_pos z π i j).ne' (limitKappa_pos z π₀ i j).ne',
     (isDyadLaw_limitTables z π₀).m_comm j i]
   ring

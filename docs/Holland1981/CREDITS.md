@@ -14,9 +14,10 @@ How this formalization was made, from the run log and the session transcripts.
   derivations, and checked the report's findings and its account of the literature against the
   paper and the sources.
 
-Adapted code: the products over dyads (`Dyads`), the likelihood equations of a finite exponential
-family (`Basic/Probability/ExponentialFamily`), the null expected values (`NullModel`) and the
-certificate for Sampson's data (`Sampson/Certificate`) start from the proofs of
+Adapted code: the products over dyads (`Dyads`, and `DyadSum` of the library NetworkScience), the
+likelihood equations of a finite exponential family (`FiniteExponentialFamily` of the library
+NetworkScience), the null expected values (`NullModel`) and the certificate for Sampson's data
+(`Sampson/Certificate`) start from the proofs of
 [lean4-holland1983](https://github.com/formal-network-science/lean4-holland1983), by the same
 maintainer.
 

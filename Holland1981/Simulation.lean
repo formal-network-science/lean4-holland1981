@@ -32,7 +32,7 @@ noncomputable def simulateDyad (t : Tables g) (i j : Fin g) (u : ℝ) : Bool × 
 /-- The digraph simulated from one number `u e` for each dyad `e`. -/
 noncomputable def simulate (t : Tables g) (u : {e : Fin g × Fin g // e.1 < e.2} → ℝ) :
     AdjMatrix g :=
-  (dyadEquiv g false).symm fun e ↦ simulateDyad t e.1.1 e.1.2 (u e)
+  (Equiv.dyads (Fin g) false).symm fun e ↦ simulateDyad t e.1.1 e.1.2 (u e)
 
 /-- A uniform random number simulates each of the four values of a dyad with its probability. -/
 private theorem simulateDyad_law {t : Tables g} (ht : IsDyadLaw t) {i j : Fin g} (hij : i ≠ j)
@@ -113,11 +113,11 @@ theorem simulate_law (π : Params g) (x : AdjMatrix g) :
     (Measure.pi fun _ : {e : Fin g × Fin g // e.1 < e.2} ↦
       volume.restrict (Set.Icc (0 : ℝ) 1)).real {u | simulate (tables π) u = x} = p1 π x := by
   have hset : {u | simulate (tables π) u = x} = Set.univ.pi fun e ↦
-      {v | simulateDyad (tables π) e.1.1 e.1.2 v = dyadEquiv g false x e} := by
+      {v | simulateDyad (tables π) e.1.1 e.1.2 v = Equiv.dyads (Fin g) false x e} := by
     ext u
     simp only [simulate, Equiv.symm_apply_eq, Set.mem_ofPred_eq, Set.mem_univ_pi, funext_iff]
   rw [hset, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod, p1_eq_dyadProb, dyadProb_eq_prod,
-    prod_lt_eq_prod_subtype]
+    Fintype.prod_lt_eq_prod_subtype]
   exact prod_congr rfl fun e _ ↦ simulateDyad_law (isDyadLaw_tables π) e.2.ne _
 
 /-! ### Figure 3 -/

@@ -13,13 +13,13 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "NetworkScience"
 git = "https://github.com/formal-network-science/lean4-netsci"
-rev = "ac8322235ac11cc6cc045a5c32536273ccbc33b8"
+rev = "78578cc6543a9511477437727cc330846bf55712"
 
 # The hub of this paper: The statistics of networks.
 [[require]]
 name = "NetSciStatistics"
 git = "https://github.com/formal-network-science/lean4-netsci-statistics"
-rev = "616dabd95a70758dbcc73499531117f33c677abe"
+rev = "052672ae53d21a9f7ce6b5abe9dde4be28059056"
 
 [[require]]
 name = "mathlib"

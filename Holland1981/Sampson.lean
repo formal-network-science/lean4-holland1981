@@ -3,6 +3,7 @@ module
 public import Holland1981.Simulation
 public import Holland1981.TriadCensus
 import Holland1981.Basic.Probability.ChiSquaredOne
+import NetworkScience.ForMathlib.Probability.ChiSquared
 import Holland1981.Sampson.Logarithms
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -707,43 +708,12 @@ theorem llr_sampson :
   norm_num at h2 h4 h7 h8 ⊢
   constructor <;> linarith
 
-/-- The tail of the chi-squared distribution with one degree of freedom is at most the one of the
-exponential distribution with the density `e^(-x/2)`, on the values that are at least 1. -/
-private lemma chiSquared_one_real_Ici_le {c : ℝ} (hc : 1 ≤ c) :
-    (chiSquared 1).real (Set.Ici c) ≤ 2 * Real.exp (-(c / 2)) := by
-  have hint : IntegrableOn (fun x : ℝ ↦ Real.exp (-(1 / 2) * x)) (Set.Ioi c) :=
-    integrableOn_exp_mul_Ioi (by norm_num) _
-  have h1 : chiSquared 1 (Set.Ici c) ≤
-      ENNReal.ofReal (∫ x in Set.Ioi c, Real.exp (-(1 / 2) * x)) := by
-    rw [chiSquared, Nat.cast_one, gammaMeasure, withDensity_apply _ measurableSet_Ici,
-      setLIntegral_congr Ioi_ae_eq_Ici.symm,
-      ofReal_integral_eq_lintegral_ofReal hint (.of_forall fun _ ↦ (Real.exp_pos _).le)]
-    refine setLIntegral_mono' measurableSet_Ioi fun x hx ↦ ENNReal.ofReal_le_ofReal ?_
-    have hx1 : 1 ≤ x := hc.trans (Set.mem_Ioi.1 hx).le
-    rw [gammaPDFReal, ite_eq_left (zero_le_one.trans hx1), Real.Gamma_one_half_eq]
-    have h2 : ((1 : ℝ) / 2) ^ ((1 : ℝ) / 2) ≤ 1 :=
-      Real.rpow_le_one (by norm_num) (by norm_num) (by norm_num)
-    have h3 : x ^ ((1 : ℝ) / 2 - 1) ≤ 1 :=
-      Real.rpow_le_one_of_one_le_of_nonpos hx1 (by norm_num)
-    have h4 : 1 ≤ √Real.pi := Real.one_le_sqrt.2 (by linarith [Real.pi_gt_three])
-    have h5 : ((1 : ℝ) / 2) ^ ((1 : ℝ) / 2) / √Real.pi ≤ 1 := by
-      rw [div_le_one (by positivity)]
-      exact h2.trans h4
-    rw [neg_mul]
-    refine mul_le_of_le_one_left (Real.exp_pos _).le
-      ((mul_le_of_le_one_left (by positivity) h5).trans h3)
-  have h3 : ∫ x in Set.Ioi c, Real.exp (-(1 / 2) * x) = 2 * Real.exp (-(c / 2)) := by
-    rw [integral_exp_mul_Ioi (by norm_num)]
-    norm_num
-    ring_nf
-  rw [h3] at h1
-  exact ENNReal.toReal_le_of_le_ofReal (by positivity) h1
-
 /-- **p. 47** (`holland1981:llr:sampson:significance`): referred to the chi-squared distribution
 with one degree of freedom, this value is significant at the usual levels: the values from 30.40 on
 have a probability below .001. -/
 theorem chiSquared_one_llr : (chiSquared 1).real (Set.Ici 30.40) < 0.001 := by
-  refine (chiSquared_one_real_Ici_le (by norm_num)).trans_lt ?_
+  rw [chiSquared, Nat.cast_one]
+  refine (gammaMeasure_half_Ici_le (by norm_num)).trans_lt ?_
   have h1 : 2.7 ^ 15 ≤ Real.exp (30.40 / 2) := by
     refine le_trans ?_ (Real.exp_le_exp.2 (by norm_num : ((15 : ℕ) : ℝ) * 1 ≤ 30.40 / 2))
     rw [Real.exp_natCast_mul]
@@ -757,14 +727,13 @@ theorem chiSquared_one_llr : (chiSquared 1).real (Set.Ici 30.40) < 0.001 := by
 negative: the standard normal distribution gives the values up to it a probability below .0001. -/
 theorem table3_intran : (gaussianReal 0 1).real (Set.Iic (-4.92)) < 0.0001 := by
   have h : (gaussianReal 0 1).real (Set.Iic (-4.92)) ≤
-      (chiSquared 1).real (Set.Ici (4.92 ^ 2)) := by
-    rw [chiSquared, Nat.cast_one, ← map_sq_gaussianReal, map_measureReal_apply (by fun_prop)
-      measurableSet_Ici]
+      (gammaMeasure (1 / 2) (1 / 2)).real (Set.Ici (4.92 ^ 2)) := by
+    rw [← gaussianReal_map_sq, map_measureReal_apply (by fun_prop) measurableSet_Ici]
     refine measureReal_mono fun x hx ↦ ?_
     have hx : x ≤ -4.92 := hx
     show (4.92 : ℝ) ^ 2 ≤ x ^ 2
     nlinarith
-  refine (h.trans (chiSquared_one_real_Ici_le (by norm_num))).trans_lt ?_
+  refine (h.trans (gammaMeasure_half_Ici_le (by norm_num))).trans_lt ?_
   have h1 : 2.7 ^ 12 ≤ Real.exp (4.92 ^ 2 / 2) := by
     refine le_trans ?_ (Real.exp_le_exp.2 (by norm_num : ((12 : ℕ) : ℝ) * 1 ≤ 4.92 ^ 2 / 2))
     rw [Real.exp_natCast_mul]

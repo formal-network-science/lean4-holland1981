@@ -2,7 +2,7 @@ module
 
 public import Holland1981.P1
 public import Mathlib.LinearAlgebra.Prod
-import Holland1981.Basic.Probability.ExponentialFamily
+import NetworkScience.ForMathlib.Probability.FiniteExponentialFamily
 
 /-! # Section 3: maximum likelihood estimation
 

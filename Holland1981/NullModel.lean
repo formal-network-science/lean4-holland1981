@@ -174,10 +174,10 @@ theorem equation6 (x : AdjMatrix g) :
   have h1 : nullExpect x (fun y ↦ (mutuals y : ℝ)) =
       ∑ i, ∑ j with i < j, nullTie x i j * nullTie x j i := by
     simp only [mutuals, Nat.cast_sum, Nat.cast_mul, nullExpect_sum]
-    exact sum_lt_congr fun i j hij ↦ nullExpect_entry_mul x hij.ne j i
+    exact Fintype.sum_lt_congr fun i j hij ↦ nullExpect_entry_mul x hij.ne j i
   have h2 : 2 * ∑ i, ∑ j with i < j, nullTie x i j * nullTie x j i =
       ∑ i, ∑ j with j ≠ i, (outDegree x i / (g - 1) : ℝ) * (outDegree x j / (g - 1)) := by
-    rw [sum_ne_eq_sum_lt, mul_sum]
+    rw [Fintype.sum_ne_eq_sum_lt, mul_sum]
     refine sum_congr rfl fun i _ ↦ ?_
     rw [mul_sum]
     refine sum_congr rfl fun j hj ↦ ?_

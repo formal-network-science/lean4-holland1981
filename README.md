@@ -54,10 +54,10 @@ The theorems marked ★ are in the Challenge,
 | p. 43 ★ | [`existsUnique_isomorphic_triad`](Holland1981/TriadCensus.lean#L88) | there are 16 triads up to isomorphism, those of Figure 4 |
 | Eq. (64) ★ | [`map_tauSqMax_multivariateGaussian`](Holland1981/TriadCensus.lean#L359) | `τ²(max)` has a chi-squared distribution when the triad census is normal |
 | p. 44 | [`rank_censusCovariance_le`](Holland1981/TriadCensus.lean#L670), [`exists_rank_censusCovariance_eq`](Holland1981/TriadCensus.lean#L804) | it has at most ten degrees of freedom, and exactly ten for some digraphs |
-| p. 47 ★ | [`llr_sampson`](Holland1981/Sampson.lean#L693) | for Sampson's data the likelihood ratio statistic of `ρ = 0` is 30.41 |
-| Table 7 | [`table7`](Holland1981/Sampson.lean#L224) | for Sampson's data `ρ̂ = 3.153` |
-| Eqs. (68)–(79) ★ | [`equation79`](Holland1981/Bivariate.lean#L392) | independent dyads of two relations with the restricted natural parameters have the bivariate distribution `p₁(x, y)` |
-| p. 49 ★ | [`bivariateP1_eq_mul`](Holland1981/Bivariate.lean#L492) | it is the product of two `p₁` distributions when `ρ₁₂ = θ₁₂ = 0` |
+| p. 47 ★ | [`llr_sampson`](Holland1981/Sampson.lean#L694) | for Sampson's data the likelihood ratio statistic of `ρ = 0` is 30.41 |
+| Table 7 | [`table7`](Holland1981/Sampson.lean#L225) | for Sampson's data `ρ̂ = 3.153` |
+| Eqs. (68)–(79) ★ | [`equation79`](Holland1981/Bivariate.lean#L397) | independent dyads of two relations with the restricted natural parameters have the bivariate distribution `p₁(x, y)` |
+| p. 49 ★ | [`bivariateP1_eq_mul`](Holland1981/Bivariate.lean#L497) | it is the product of two `p₁` distributions when `ρ₁₂ = θ₁₂ = 0` |
 
 All the claims, with their labels, are listed in
 [`docs/Holland1981/paper_routes.tsv`](docs/Holland1981/paper_routes.tsv).
@@ -109,14 +109,17 @@ lake build
 
 Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 [`lake-manifest.json`](lake-manifest.json)). The repository requires the collection's libraries
-`NetworkScience` and `NetSciStatistics`, whose definitions the paper's results do not use.
+[NetworkScience](https://github.com/formal-network-science/lean4-netsci), from which the proofs take
+products over dyads, the convergence of generalized iterative scaling, finite exponential families and
+the chi-squared law of sums of squares, and `NetSciStatistics`. The statements of the paper's results use
+no definition of theirs.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
 | [`Holland1981/`](Holland1981) | the paper's library: `Defs` (the definitions of the Challenge), `Introduction` (Section 1), `NullModel`, `Dyads`, `DyadModel`, `P1`, `SpecialCases`, `Simulation` (Section 2); `LikelihoodEquations`, `IterativeScaling`, `ClosedForms`, `Hypotheses`, `ConditionalTests`, `TriadCensus` (Section 3); `Sampson` (Section 4); `Bivariate` (Section 5) |
-| [`Holland1981/Basic/`](Holland1981/Basic) | general mathematics: generalized iterative scaling, finite exponential families, the chi-squared law |
+| [`Holland1981/Basic/`](Holland1981/Basic) | general mathematics: the chi-squared law of a normal vector and its tails, the logistic function, combinations of the rows of a matrix |
 | [`Holland1981/External/`](Holland1981/External) | the cited results: Darroch and Ratcliff 1972, Lehmann 1959 |
 | [`palomar/Holland1981/`](palomar/Holland1981) | the Palomar submission |
 | [`docs/Holland1981/`](docs/Holland1981) | the report, the credits, the routes, the numerical checks |

@@ -106,9 +106,9 @@ theorem expectEntryCovariance_pos {ρ₁ ρ₂ θ₁ θ₂ : ℝ} {β : Fin g �
     exact mul_pos (by linarith) (by linarith)
   have h := sum_ne_mul_sum_ne_lt hβ (h0 ρ₁ θ₁) (h0 ρ₂ θ₂) (hm ρ₁ θ₁) (hm ρ₂ θ₂) (hs ρ₁ θ₁)
     (hs ρ₂ θ₂)
-  rw [expectEntryCovariance_eq, sum_ne_congr (h1 ρ₁ θ₁), sum_ne_congr (h1 ρ₂ θ₂),
-    sum_ne_congr fun i j hij ↦ congrArg₂ (· * ·) (h1 ρ₁ θ₁ i j hij) (h1 ρ₂ θ₂ i j hij), sub_pos,
-    div_mul_div_comm, div_lt_div_iff₀ (mul_pos hN hN) hN]
+  rw [expectEntryCovariance_eq, Fintype.sum_ne_congr (h1 ρ₁ θ₁), Fintype.sum_ne_congr (h1 ρ₂ θ₂),
+    Fintype.sum_ne_congr fun i j hij ↦ congrArg₂ (· * ·) (h1 ρ₁ θ₁ i j hij) (h1 ρ₂ θ₂ i j hij),
+    sub_pos, div_mul_div_comm, div_lt_div_iff₀ (mul_pos hN hN) hN]
   calc _ < _ := mul_lt_mul_of_pos_right h hN
     _ = _ := by ring
 
@@ -235,7 +235,8 @@ theorem equation72 [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P
     (sets := fun e ↦ {(x.1 e.1.1 e.1.2, x.1 e.1.2 e.1.1, y.1 e.1.1 e.1.2, y.1 e.1.2 e.1.1)})
     fun e _ ↦ measurableSet_singleton _
   simp only [mem_univ, Set.iInter_true, ← h1] at h2
-  rw [prod_lt_eq_prod_subtype, setOf_eq_iInter_dyads, measureReal_def, h2, ENNReal.toReal_prod]
+  rw [Fintype.prod_lt_eq_prod_subtype, setOf_eq_iInter_dyads, measureReal_def, h2,
+    ENNReal.toReal_prod]
   exact prod_congr rfl fun e _ ↦ h.prob _ _ e.2 _ _ _ _
 
 /-- **p. 48** (`holland1981:mutually-exclusive`): if the relationships are mutually exclusive, that
@@ -323,14 +324,14 @@ theorem equation73 {q : BivariateTables g} (hq : ∀ i j, i < j → ∀ t u v w,
   have h1 : dyadExponent (dyadParams q) x y = ∑ i, ∑ j with i < j,
       (Real.log (q i j (x.1 i j) (x.1 j i) (y.1 i j) (y.1 j i)) -
         Real.log (q i j false false false false)) := by
-    simp only [dyadExponent, sum_ne_eq_sum_lt, ← sum_add_distrib]
-    refine sum_lt_congr fun i j hij ↦ ?_
+    simp only [dyadExponent, Fintype.sum_ne_eq_sum_lt, ← sum_add_distrib]
+    refine Fintype.sum_lt_congr fun i j hij ↦ ?_
     simp only [dyadParams, symmetrize, hij, hij.not_gt, ite_true, ite_false, entry,
       Fintype.sum_bool]
     cases x.1 i j <;> cases x.1 j i <;> cases y.1 i j <;> cases y.1 j i <;>
       simp only [Bool.toNat_true, Bool.toNat_false, Nat.cast_one, Nat.cast_zero] <;> ring
   simp only [prod_pow_dyadIndicator, h1, Real.exp_sum, ← prod_mul_distrib]
-  refine prod_lt_congr fun i j hij ↦ ?_
+  refine Fintype.prod_lt_congr fun i j hij ↦ ?_
   rw [Real.exp_sub, Real.exp_log (hq i j hij _ _ _ _), Real.exp_log (hq i j hij _ _ _ _),
     div_mul_cancel₀ _ (hq i j hij _ _ _ _).ne']
 
@@ -353,17 +354,21 @@ private theorem exp_dyadExponent {d : DyadParams g} {π : BivariateParams g} (h 
   rw [bivariateWeight, ← Real.exp_log (h1 π.fst x), ← Real.exp_log (h1 π.snd y), ← Real.exp_add,
     ← Real.exp_add, log_weight, log_weight, dyadExponent]
   congr 1
-  rw [sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j : ℝ)) (h.θ₁ i j hij),
-    sum_ne_congr fun i j hij ↦ congrArg (· * (entry y i j : ℝ)) (h.θ₂ i j hij),
-    sum_lt_congr fun i j hij ↦ congrArg (· * (entry x i j * entry x j i : ℝ)) (h.ρ₁ i j hij),
-    sum_lt_congr fun i j hij ↦ congrArg (· * (entry y i j * entry y j i : ℝ)) (h.ρ₂ i j hij),
-    sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry y i j : ℝ)) (h.θ₁₂ i j hij),
-    sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry y j i : ℝ)) (h.ρ₁₂ i j hij),
-    sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry x j i * entry y i j : ℝ))
+  rw [Fintype.sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j : ℝ)) (h.θ₁ i j hij),
+    Fintype.sum_ne_congr fun i j hij ↦ congrArg (· * (entry y i j : ℝ)) (h.θ₂ i j hij),
+    Fintype.sum_lt_congr fun i j hij ↦ congrArg (· * (entry x i j * entry x j i : ℝ))
+      (h.ρ₁ i j hij),
+    Fintype.sum_lt_congr fun i j hij ↦ congrArg (· * (entry y i j * entry y j i : ℝ))
+      (h.ρ₂ i j hij),
+    Fintype.sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry y i j : ℝ))
+      (h.θ₁₂ i j hij),
+    Fintype.sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry y j i : ℝ))
+      (h.ρ₁₂ i j hij),
+    Fintype.sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry x j i * entry y i j : ℝ))
       (h.ψ₁ i j hij),
-    sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry y i j * entry y j i : ℝ))
+    Fintype.sum_ne_congr fun i j hij ↦ congrArg (· * (entry x i j * entry y i j * entry y j i : ℝ))
       (h.ψ₂ i j hij),
-    sum_lt_congr fun i j hij ↦ congrArg
+    Fintype.sum_lt_congr fun i j hij ↦ congrArg
       (· * (entry x i j * entry x j i * entry y i j * entry y j i : ℝ)) (h.ψ₁₂ i j hij)]
   simp only [zero_mul, sum_const_zero, crossReciprocal, crossTies, Nat.cast_sum, Nat.cast_mul,
     mul_sum]

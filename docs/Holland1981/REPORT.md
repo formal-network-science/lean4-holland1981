@@ -51,7 +51,7 @@ Lean indices start at 0.
 | Generalized iterative scaling converges to the solution of the constraints that has the form of the model | p. 40, the algorithms of Eqs. (31)–(41) and of Eqs. (47)–(53) | Darroch and Ratcliff 1972, Theorem 1 and Corollary 2 | [`External.DarrochRatcliff1972.theorem1`](../../Holland1981/External/DarrochRatcliff1972/Convergence.lean#L156), [`External.DarrochRatcliff1972.corollary2`](../../Holland1981/External/DarrochRatcliff1972/Convergence.lean#L176) | the source's, but for its last step: the divergence of a solution from the iterates decreases, and the iterates converge to the cluster point whose divergence tends to zero, where the source uses that all cluster points have the form of the model (Section 7) |
 | The uniformly most powerful unbiased test of one parameter of an exponential family is the conditional test | p. 41, `H₀` against `H₂`; p. 43, `δ = 0` in Eq. (61) | Lehmann 1959, Chapter 4, Theorem 3, p. 134 | [`External.Lehmann1959.theorem3`](../../Holland1981/External/Lehmann1959/UnbiasedTests.lean#L405), [`External.Lehmann1959.exists_isConditional`](../../Holland1981/External/Lehmann1959/UnbiasedTests.lean#L154) | the usual one: completeness of the conditioning statistic and the generalized Neyman–Pearson lemma, for a finite sample space |
 
-The paper's algorithms use a more general form of the first, [`GeneralizedIterativeScaling.exists_tendsto`](../../Holland1981/Basic/Analysis/GeneralizedIterativeScaling.lean#L660),
+The paper's algorithms use a more general form of the first, [`GeneralizedIterativeScaling.exists_tendsto`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Analysis/GeneralizedIterativeScaling.lean#L660),
 in which the solution of the constraints may have zeros and the denominators may exceed the current
 values (E4, E5). Lehmann's book was not available. The statement is that of Theorem 4.4.1 of its third
 edition (Lehmann and Romano 2005) as it is reproduced in the literature.
@@ -62,9 +62,9 @@ The paper uses the statement of Lehmann's theorem, and appeals to the methods of
 
 | Fact | Where | In the formalization |
 | --- | --- | --- |
-| In an exponential family the sufficient statistics equal their expected values at the maximum likelihood estimates | Eqs. (28)–(30), (45), (46) | [`FiniteExpFamily.forall_prob_le_iff`](../../Holland1981/Basic/Probability/ExponentialFamily.lean#L108) |
+| In an exponential family the sufficient statistics equal their expected values at the maximum likelihood estimates | Eqs. (28)–(30), (45), (46) | [`FiniteExpFamily.forall_prob_le_iff`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Probability/FiniteExponentialFamily.lean#L119) |
 | The maximum of the squares of standardized linear functions of a normal vector is chi-squared | Eq. (64) | [`map_tauSqMax_multivariateGaussian`](../../Holland1981/TriadCensus.lean#L359), proved directly |
-| The mean, the variance, the median and the tails of the chi-squared distribution | Table 2, p. 47 | [`chiSquared_one`](../../Holland1981/Hypotheses.lean#L157), [`chiSquared_one_llr`](../../Holland1981/Sampson.lean#L745), [`table8_tau`](../../Holland1981/Sampson.lean#L861) |
+| The mean, the variance, the median and the tails of the chi-squared distribution | Table 2, p. 47 | [`chiSquared_one`](../../Holland1981/Hypotheses.lean#L157), [`chiSquared_one_llr`](../../Holland1981/Sampson.lean#L714), [`table8_tau`](../../Holland1981/Sampson.lean#L830) |
 
 ### Does the paper use each cited result correctly?
 
@@ -83,26 +83,26 @@ computer programs.
 
 P. 45: "The value of `ρ̂ = 3.10` means that the odds ratio in (17) is 22.2, indicating a 22-fold increase
 in the odds". Table 7 gives `ρ̂ = 3.14`. The maximum likelihood estimate is `ρ̂ = 3.153`, and the odds
-ratio is 23.4 ([`table7`](../../Holland1981/Sampson.lean#L224), [`odds_ratio_sampson`](../../Holland1981/Sampson.lean#L271)). The other estimates of Table 7 are right to within
+ratio is 23.4 ([`table7`](../../Holland1981/Sampson.lean#L225), [`odds_ratio_sampson`](../../Holland1981/Sampson.lean#L272)). The other estimates of Table 7 are right to within
 0.012. Holland, Laskey and Leinhardt (1983, p. 131, footnote 1) correct 3.10 to the 3.14 of Table 7,
 which is still short of the limit. The likely reason is that the algorithm of Section 3.1 was stopped too
 early. From the paper's initial values it passes 3.10 after 25 cycles, and after 33 to 35 cycles it gives
 every value of Table 7, `ρ̂ = 3.14` included
 ([`iterative_scaling.py`](numerics/iterative_scaling.py)). The likelihood ratio 30.41 on p. 47 is right
-([`llr_sampson`](../../Holland1981/Sampson.lean#L693)).
+([`llr_sampson`](../../Holland1981/Sampson.lean#L694)).
 
 ### E2. Table 4 is truncated, not rounded
 
 The entries of Table 4 are `100 p̂_ij` with the decimals cut off, for the `p̂_ij` that the algorithm gives
 when it is stopped early (E1): every entry is reproduced after 28 to 44 cycles. Each is within one of the
-value for the estimates ([`table4_values`](../../Holland1981/Sampson.lean#L458)), and many are not the nearest integer. Table 5 is computed from
+value for the estimates ([`table4_values`](../../Holland1981/Sampson.lean#L459)), and many are not the nearest integer. Table 5 is computed from
 Table 4, so its residuals of ties are too large by up to .01. As statements on the printed Table 5 the
-claims of the paper are right ([`table5_unexpected`](../../Holland1981/Sampson.lean#L557), [`figure6_codes`](../../Holland1981/Sampson.lean#L536), [`table6`](../../Holland1981/Sampson.lean#L518)). For the residuals of the
+claims of the paper are right ([`table5_unexpected`](../../Holland1981/Sampson.lean#L558), [`figure6_codes`](../../Holland1981/Sampson.lean#L537), [`table6`](../../Holland1981/Sampson.lean#L519)). For the residuals of the
 estimates some change ([`p1_fit.py`](numerics/p1_fit.py)):
 
 - P. 44, "Six of the positive residuals are .90 or larger", the ties (6, 7), (6, 11), (7, 4), (11, 12),
   (13, 14) and (14, 12). The residuals are .937 for (13, 14), .903 for (14, 12), and .893 for the other
-  four. These six are the largest residuals, and only two reach .90 ([`residuals_sampson`](../../Holland1981/Sampson.lean#L596)).
+  four. These six are the largest residuals, and only two reach .90 ([`residuals_sampson`](../../Holland1981/Sampson.lean#L597)).
 - P. 44, the residuals range "down to -.47". The smallest is -.476.
 - Figure 6 marks the residuals "`.70` or larger". For the tie (16, 9) the residual is .698.
 - Table 6 counts the residuals by their first digit. For the digits 9, 8, 7, 6 and 5 the numbers are 2,
@@ -113,11 +113,11 @@ estimates some change ([`p1_fit.py`](numerics/p1_fit.py)):
 P. 47: "an estimate of the relative attractiveness of nodes 16 and 18 assuming `ρ = 0` would imply no
 difference between the two individuals", since both receive three choices. Under the hypothesis `H₁`, in
 which `ρ = 0` and the `α_i` are free, the estimates differ: `β̂_16 - β̂_18 = 0.026`
-([`table7_rho_zero`](../../Holland1981/Sampson.lean#L371)). The reason is that no node chooses itself: node 16 can be chosen by node 18 and not
+([`table7_rho_zero`](../../Holland1981/Sampson.lean#L372)). The reason is that no node chooses itself: node 16 can be chosen by node 18 and not
 by itself, and conversely, and the two nodes have different productivities. If the `α_i` are assumed to be
 zero too, the estimates are equal: the estimated probability of a tie from `i` to `j` is `X_{+j} / (g - 1)`,
 also when some estimates are infinite ([`IsFit.tie_columns`](../../Holland1981/IterativeScaling.lean#L321)), so that nodes 16 and 18 are chosen with the
-same probability ([`table7_rho_alpha_zero`](../../Holland1981/Sampson.lean#L392)). The paper may mean this, since it says of earlier analyses that
+same probability ([`table7_rho_alpha_zero`](../../Holland1981/Sampson.lean#L393)). The paper may mean this, since it says of earlier analyses that
 they assume "that the nonestimated parameters are all zero". Its conclusion stands: the difference under `H₁` is a tenth of the difference -0.254 under `H₃`, and of the opposite
 sign.
 
@@ -152,7 +152,7 @@ the current value only if the dyads have total mass `(g choose 2)`. After the ro
 the total mass is at most that, and usually less. The algorithm of the paper is therefore not literally
 an instance of the source's. It converges all the same: the argument needs only that the denominators
 are at least the current values, that they add up to at most the prescribed total, and that one step of
-the cycle, here the normalizing one, has the exact values ([`GeneralizedIterativeScaling.exists_tendsto`](../../Holland1981/Basic/Analysis/GeneralizedIterativeScaling.lean#L660)).
+the cycle, here the normalizing one, has the exact values ([`GeneralizedIterativeScaling.exists_tendsto`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Analysis/GeneralizedIterativeScaling.lean#L660)).
 
 ### E6. Table 1, the case `ρ = ∞`
 
@@ -209,15 +209,15 @@ p. 39 hold ([`figure3_comparisons`](../../Holland1981/Simulation.lean#L213), [`f
 ### E12. Table 8 and p. 47
 
 The difference between the observed and the expected number of the triads 030C is `1 - .62 = .38`,
-printed `.36` ([`table8_differences`](../../Holland1981/Sampson.lean#L797)). P. 47 gives the odds ratio 10.0 for the estimate 2.30 of Eq. (66).
-It is 9.94 ([`equation66_sampson`](../../Holland1981/Sampson.lean#L660)); 10.0 is the exponential of the rounded 2.30.
+printed `.36` ([`table8_differences`](../../Holland1981/Sampson.lean#L766)). P. 47 gives the odds ratio 10.0 for the estimate 2.30 of Eq. (66).
+It is 9.94 ([`equation66_sampson`](../../Holland1981/Sampson.lean#L661)); 10.0 is the exponential of the rounded 2.30.
 
 ### E13. The statistic `R(x, y)`
 
 P. 49 prints `R(x, y) = ∑_{i<j} x_ij y_ji`. The sum must run over all `i ≠ j`: the terms of Eq. (73)
 with the coefficients `ρ_{12ij}`, `i ≠ j`, become this sum under the restriction that they are equal, and
 the distribution must not depend on the numbering of the nodes. The formalization takes the sum over
-`i ≠ j` ([`Defs.lean`](../../Holland1981/Defs.lean), [`equation79`](../../Holland1981/Bivariate.lean#L392)).
+`i ≠ j` ([`Defs.lean`](../../Holland1981/Defs.lean), [`equation79`](../../Holland1981/Bivariate.lean#L397)).
 
 ### E14. Other misprints
 
@@ -243,7 +243,7 @@ and `k` are those of a triad, so distinct: with `i = k` every mutual pair would 
 | --- | --- | --- | --- |
 | p. 36, the constraint `α_+ = β_+ = 0` identifies the parameters | at least three nodes | [`not_injOn_p1_two`](../../Holland1981/P1.lean#L238) | [`p1_injOn`](../../Holland1981/P1.lean#L201) |
 | p. 37, Eq. (14) is more general than Eq. (8) | at least three nodes | with two nodes the parameters `ρ`, `θ` and `α_1 - β_1` give all positive distributions of one dyad | [`exists_not_p1`](../../Holland1981/P1.lean#L133) |
-| pp. 36 and 48, Eqs. (14)–(16) and (73) | the probabilities of the values of a dyad are positive. P. 48 considers relations for which some are zero, just before Eq. (73) | the logarithms are not defined | `IsPositive`; the hypothesis `hq` of [`equation73`](../../Holland1981/Bivariate.lean#L318) |
+| pp. 36 and 48, Eqs. (14)–(16) and (73) | the probabilities of the values of a dyad are positive. P. 48 considers relations for which some are zero, just before Eq. (73) | the logarithms are not defined | `IsPositive`; the hypothesis `hq` of [`equation73`](../../Holland1981/Bivariate.lean#L319) |
 | p. 41, Eq. (54) | `0 < X_{i+} < g - 1` for all `i` | the estimate of `α_i` is infinite; that of the probability is still `X_{i+} / (g - 1)` | [`exists_isMLE_H₀_iff`](../../Holland1981/ClosedForms.lean#L48), [`IsFit.tie_H₀`](../../Holland1981/IterativeScaling.lean#L295) |
 | p. 46, Eq. (66) | `M`, `A` and `N` are positive | the estimate of `ρ` or `θ` is infinite | [`equation66`](../../Holland1981/ClosedForms.lean#L250) |
 
@@ -261,7 +261,7 @@ None of the paper's hypotheses was found to be redundant.
 - **The arrays `m`, `a`, `n`.** They are full arrays with zero diagonals, as on p. 39 ([`Tables`](../../palomar/Holland1981/Challenge.lean#L107),
   [`IsDyadLaw`](../../palomar/Holland1981/Challenge.lean#L142)). A random digraph has independent dyads with these probabilities when [`HasDyads`](../../palomar/Holland1981/Challenge.lean#L117) holds.
 - **Infinite parameters.** The parameters are real. The cases `ρ = ±∞` of Table 1 and `β̂_j = -∞` are
-  read as limits ([`table1_symmetric`](../../Holland1981/SpecialCases.lean#L374), [`table1_asymmetric`](../../Holland1981/SpecialCases.lean#L469), [`IsFit`](../../Holland1981/IterativeScaling.lean#L24), [`IsSampsonFit`](../../Holland1981/Sampson.lean#L70)).
+  read as limits ([`table1_symmetric`](../../Holland1981/SpecialCases.lean#L374), [`table1_asymmetric`](../../Holland1981/SpecialCases.lean#L469), [`IsFit`](../../Holland1981/IterativeScaling.lean#L24), [`IsSampsonFit`](../../Holland1981/Sampson.lean#L71)).
 - **Estimates.** [`IsMLE`](../../palomar/Holland1981/Challenge.lean#L179) is a maximum of the likelihood over a hypothesis, attained at finite
   parameters. [`IsFit`](../../Holland1981/IterativeScaling.lean#L24) is a limit of the family that attains the least upper bound of the likelihood; it
   is unique ([`IsFit.unique`](../../Holland1981/IterativeScaling.lean#L62)), and Eq. (60) is stated for it ([`equation59`](../../Holland1981/Hypotheses.lean#L124)), so that it applies to
@@ -330,10 +330,10 @@ work.
 
 | Result | Lean | Results from prior work used |
 | --- | --- | --- |
-| pp. 40 and 41, the first algorithm, also without the mutual step and without the column step | [`cycle_tendsto`](../../Holland1981/IterativeScaling.lean#L118), [`cycle_H₁_tendsto`](../../Holland1981/IterativeScaling.lean#L152), [`cycle_H₂_tendsto`](../../Holland1981/IterativeScaling.lean#L169) | Darroch and Ratcliff 1972, in the general form [`GeneralizedIterativeScaling.exists_tendsto`](../../Holland1981/Basic/Analysis/GeneralizedIterativeScaling.lean#L660) and [`GeneralizedIterativeScaling.eq_of_tendsto`](../../Holland1981/Basic/Analysis/GeneralizedIterativeScaling.lean#L760) |
+| pp. 40 and 41, the first algorithm, also without the mutual step and without the column step | [`cycle_tendsto`](../../Holland1981/IterativeScaling.lean#L118), [`cycle_H₁_tendsto`](../../Holland1981/IterativeScaling.lean#L152), [`cycle_H₂_tendsto`](../../Holland1981/IterativeScaling.lean#L169) | Darroch and Ratcliff 1972, in the general form [`GeneralizedIterativeScaling.exists_tendsto`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Analysis/GeneralizedIterativeScaling.lean#L660) and [`GeneralizedIterativeScaling.eq_of_tendsto`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Analysis/GeneralizedIterativeScaling.lean#L760) |
 | p. 40, the second algorithm, for `ρ = 0` | [`tieCycle_tendsto`](../../Holland1981/IterativeScaling.lean#L229) | the same |
-| Table 4, Table 5, and the equal `β̂_j` of nodes with equal degrees in Table 7 | [`table4_values`](../../Holland1981/Sampson.lean#L458), [`table4_margins`](../../Holland1981/Sampson.lean#L474), [`residuals_sampson`](../../Holland1981/Sampson.lean#L596), [`table7_beta_monotone`](../../Holland1981/Sampson.lean#L334) | the same, for the uniqueness of the estimates and for the margins |
-| p. 47, the equal estimates for nodes 16 and 18 when `ρ = 0` and `α_i = 0` | [`table7_rho_alpha_zero`](../../Holland1981/Sampson.lean#L392) | the same, for the existence of the estimates |
+| Table 4, Table 5, and the equal `β̂_j` of nodes with equal degrees in Table 7 | [`table4_values`](../../Holland1981/Sampson.lean#L459), [`table4_margins`](../../Holland1981/Sampson.lean#L475), [`residuals_sampson`](../../Holland1981/Sampson.lean#L597), [`table7_beta_monotone`](../../Holland1981/Sampson.lean#L335) | the same, for the uniqueness of the estimates and for the margins |
+| p. 47, the equal estimates for nodes 16 and 18 when `ρ = 0` and `α_i = 0` | [`table7_rho_alpha_zero`](../../Holland1981/Sampson.lean#L393) | the same, for the existence of the estimates |
 | p. 41, the test of `H₀` against `H₂` | [`isUMPUnbiasedTest_mutuals`](../../Holland1981/ConditionalTests.lean#L101) | Lehmann 1959: [`External.Lehmann1959.theorem3`](../../Holland1981/External/Lehmann1959/UnbiasedTests.lean#L405), [`External.Lehmann1959.exists_isConditional`](../../Holland1981/External/Lehmann1959/UnbiasedTests.lean#L154) |
 | p. 43, the test of `δ = 0` | [`isUMPUnbiasedTest_p2`](../../Holland1981/ConditionalTests.lean#L180) | the same |
 
@@ -489,11 +489,11 @@ two relations.
 One formalization of a part of the paper was found, by the maintainer of this repository:
 
 - [lean4-holland1983](https://github.com/formal-network-science/lean4-holland1983) formalizes Holland,
-  Laskey and Leinhardt (1983). It proves the results of the present paper that it cites: the form of `p₁`
-  with independent dyads, the expected number of mutual pairs of Eq. (6), and the likelihood ratio 30.41
-  and the estimate 3.153 for Sampson's data. It also proves the convergence of iterative proportional
-  fitting for the log-linear form of `p₁` of Fienberg and Wasserman. Some proofs of this repository adapt
-  its code ([`CREDITS.md`](CREDITS.md)).
+  Laskey and Leinhardt (1983). It proves the form of `p₁` with independent dyads and the expected number of
+  mutual pairs of Eq. (6), and takes from this repository the bounds for the likelihood that give the
+  likelihood ratio 30.41 and the estimate 3.153 for Sampson's data. It also proves the convergence of
+  iterative proportional fitting for the log-linear form of `p₁` of Fienberg and Wasserman. Some proofs of
+  this repository adapt code written for it ([`CREDITS.md`](CREDITS.md)).
 
 Related, and not used for the proofs:
 
@@ -553,11 +553,16 @@ was found.
 ### The formalization
 
 - [`Holland1981/Basic/`](../../Holland1981/Basic) holds general results that Mathlib could take:
+  - the chi-squared law of projections of Gaussian vectors and of the maximal standardized linear
+    combination (`Probability/ChiSquared`);
+  - the moments of the gamma law, and bounds for the chi-squared law with one degree of freedom
+    (`Probability/ChiSquaredOne`).
+- The library NetworkScience holds others that Mathlib could take, in the files of `NetworkScience/ForMathlib/`:
   - the convergence of generalized iterative scaling to a nonnegative solution of the constraints
-    (`Analysis/GeneralizedIterativeScaling`);
-  - the maximum likelihood estimates of finite exponential families (`Probability/ExponentialFamily`);
-  - the chi-squared law of sums of squares, of projections of Gaussian vectors and of the maximal
-    standardized linear combination (`Probability/ChiSquared`).
+    ([`NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Analysis/GeneralizedIterativeScaling.lean));
+  - the maximum likelihood estimates of finite exponential families
+    ([`NetworkScience.ForMathlib.Probability.FiniteExponentialFamily`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Probability/FiniteExponentialFamily.lean));
+  - the chi-squared law of sums of squares ([`NetworkScience.ForMathlib.Probability.ChiSquared`](https://github.com/formal-network-science/lean4-netsci/blob/78578cc6543a9511477437727cc330846bf55712/NetworkScience/ForMathlib/Probability/ChiSquared.lean)).
 - [`Holland1981/External/`](../../Holland1981/External) holds the theorems of Darroch and Ratcliff and of
   Lehmann. The second is for finite sample spaces, which cover every test on graphs with a given set of
   nodes. For general sample spaces it needs the conditional distributions that TauCeti and StatLean

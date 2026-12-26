@@ -92,11 +92,12 @@ related_formalizations:
     relationship: "adapts"
     note: >-
       Lean 4, by the same maintainer: Holland, Laskey and Leinhardt (1983), whose stochastic
-      blockmodels extend the p1 distribution. It proves some results of the present paper that it
-      cites: the form of p1 with independent dyads, the expected number of mutual pairs given the
-      out-degrees, and the likelihood ratio 30.41 and the estimate 3.153 of rho for Sampson's data. The
-      proofs here of sums over dyads, of the likelihood equations of a finite exponential family, of the
-      null expected values and of the likelihood ratio for Sampson's data adapt its code.
+      blockmodels extend the p1 distribution. It proves the form of p1 with independent dyads and the
+      expected number of mutual pairs given the out-degrees, and takes from this repository the bounds
+      for the likelihood that give the likelihood ratio 30.41 and the estimate 3.153 of rho for
+      Sampson's data. The proofs of sums over dyads, of the likelihood equations of a finite
+      exponential family, of the null expected values and of the likelihood ratio for Sampson's data
+      adapt code written for it.
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "independent"
     note: >-

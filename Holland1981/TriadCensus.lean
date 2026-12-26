@@ -426,7 +426,7 @@ private lemma sum_ite_distinct {i j : Fin g} (hij : i ≠ j) (n : ℕ) :
 /-- The sum of `X_ij X_ji` over the ordered pairs of nodes counts each mutual pair twice. -/
 private lemma sum_mutual (x : AdjMatrix g) :
     ∑ i, ∑ j, entry x i j * entry x j i = 2 * mutuals x := by
-  have h := sum_ne_eq_sum_lt fun i j ↦ entry x i j * entry x j i
+  have h := Fintype.sum_ne_eq_sum_lt fun i j ↦ entry x i j * entry x j i
   have h' (i j) : entry x i j * entry x j i + entry x j i * entry x i j =
     2 * (entry x i j * entry x j i) := by ring
   simp only [h', ← mul_sum] at h

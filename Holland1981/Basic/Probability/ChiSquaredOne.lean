@@ -3,7 +3,7 @@ module
 public import Mathlib.Probability.Distributions.Gamma
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.Moments.Variance
-import Holland1981.Basic.Probability.ChiSquared
+import NetworkScience.ForMathlib.Probability.ChiSquared
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
@@ -19,11 +19,10 @@ degree of freedom, the gamma law of shape `1 / 2` and rate `1 / 2`.
 
 * `ProbabilityTheory.integral_pow_gammaMeasure`: the moments of a gamma law, with its mean
   `integral_id_gammaMeasure` and its variance `variance_id_gammaMeasure`.
-* `ProbabilityTheory.map_sq_gaussianReal`: the square of a standard normal variable has the
-  chi-squared law with one degree of freedom.
 * `ProbabilityTheory.gammaMeasure_half_Iic_sq`: its distribution function, as an integral.
 * `ProbabilityTheory.gammaMeasure_half_Iic_sq_le` and `le_gammaMeasure_half_Iic_sq`: bounds for the
-  distribution function by the partial sums of its power series, which alternates. -/
+  distribution function by the partial sums of its power series, which alternates.
+* `ProbabilityTheory.gammaMeasure_half_Ici_le`: an exponential bound for the tail. -/
 
 @[expose] public section
 
@@ -98,20 +97,7 @@ theorem variance_id_gammaMeasure (ha : 0 < a) (hr : 0 < r) :
 
 end Gamma
 
-/-! ### The square of a standard normal variable -/
-
-/-- The square of a standard normal variable has the chi-squared law with one degree of freedom. -/
-theorem map_sq_gaussianReal :
-    (gaussianReal 0 1).map (fun x ↦ x ^ 2) = gammaMeasure (1 / 2) (1 / 2) := by
-  have h := pi_gaussianReal_map_sum_sq (ι := Unit)
-  have h1 := (measurePreserving_funUnique (gaussianReal 0 1) Unit).map_eq
-  rw [Fintype.card_unit, Nat.cast_one] at h
-  rw [← h]
-  conv_lhs => rw [← h1]
-  rw [Measure.map_map (by fun_prop) (MeasurableEquiv.measurable _)]
-  congr 1
-  funext x
-  simp
+/-! ### The distribution function -/
 
 /-- The distribution function of the chi-squared law with one degree of freedom. -/
 theorem gammaMeasure_half_Iic_sq {c : ℝ} (hc : 0 ≤ c) :
@@ -134,7 +120,7 @@ theorem gammaMeasure_half_Iic_sq {c : ℝ} (hc : 0 ≤ c) :
     have h2 := Real.mul_self_sqrt zero_le_two
     field_simp
     linarith
-  rw [← map_sq_gaussianReal, map_measureReal_apply (by fun_prop) measurableSet_Iic, hpre,
+  rw [← gaussianReal_map_sq, map_measureReal_apply (by fun_prop) measurableSet_Iic, hpre,
     measureReal_def, gaussianReal_apply_eq_integral 0 one_ne_zero,
     ENNReal.toReal_ofReal (integral_nonneg fun x ↦ gaussianPDFReal_nonneg 0 1 x),
     integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith)]
@@ -233,5 +219,37 @@ theorem sqrt_two_div_pi_bounds : 0.79788 < √(2 / π) ∧ √(2 / π) < 0.79789
     nlinarith
   · rw [div_lt_iff₀ pi_pos]
     nlinarith
+
+/-- The tail of the chi-squared law with one degree of freedom is at most that of the measure with
+the density `e^(-x/2)`, on the values that are at least 1. -/
+theorem gammaMeasure_half_Ici_le {c : ℝ} (hc : 1 ≤ c) :
+    (gammaMeasure (1 / 2) (1 / 2)).real (Ici c) ≤ 2 * exp (-(c / 2)) := by
+  have hint : IntegrableOn (fun x : ℝ ↦ exp (-(1 / 2) * x)) (Ioi c) :=
+    integrableOn_exp_mul_Ioi (by norm_num) _
+  have h1 : gammaMeasure (1 / 2) (1 / 2) (Ici c) ≤
+      ENNReal.ofReal (∫ x in Ioi c, exp (-(1 / 2) * x)) := by
+    rw [gammaMeasure, withDensity_apply _ measurableSet_Ici,
+      setLIntegral_congr Ioi_ae_eq_Ici.symm,
+      ofReal_integral_eq_lintegral_ofReal hint (.of_forall fun _ ↦ (exp_pos _).le)]
+    refine setLIntegral_mono' measurableSet_Ioi fun x hx ↦ ENNReal.ofReal_le_ofReal ?_
+    have hx1 : 1 ≤ x := hc.trans (Set.mem_Ioi.1 hx).le
+    rw [gammaPDFReal, ite_eq_left (zero_le_one.trans hx1), Real.Gamma_one_half_eq]
+    have h2 : ((1 : ℝ) / 2) ^ ((1 : ℝ) / 2) ≤ 1 :=
+      rpow_le_one (by norm_num) (by norm_num) (by norm_num)
+    have h3 : x ^ ((1 : ℝ) / 2 - 1) ≤ 1 :=
+      rpow_le_one_of_one_le_of_nonpos hx1 (by norm_num)
+    have h4 : 1 ≤ √π := one_le_sqrt.2 (by linarith [pi_gt_three])
+    have h5 : ((1 : ℝ) / 2) ^ ((1 : ℝ) / 2) / √π ≤ 1 := by
+      rw [div_le_one (by positivity)]
+      exact h2.trans h4
+    rw [neg_mul]
+    refine mul_le_of_le_one_left (exp_pos _).le
+      ((mul_le_of_le_one_left (by positivity) h5).trans h3)
+  have h3 : ∫ x in Ioi c, exp (-(1 / 2) * x) = 2 * exp (-(c / 2)) := by
+    rw [integral_exp_mul_Ioi (by norm_num)]
+    norm_num
+    ring_nf
+  rw [h3] at h1
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) h1
 
 end ProbabilityTheory

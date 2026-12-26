@@ -29,8 +29,8 @@ theorem equation21 (ht : IsDyadLaw t) (hpos : t.IsPositive) {π : Params g}
     dyadProb t x = weight π x * ∏ i, ∏ j with i < j, t.n i j ∧ dyadProb t x = p1 π x := by
   have h1 : ∀ x, dyadProb t x = weight π x * ∏ i, ∏ j with i < j, t.n i j := fun x ↦ by
     rw [equation14 ht hpos, ← Real.exp_log (show 0 < weight π x from Real.exp_pos _), log_weight,
-      sum_lt_congr fun i j hij ↦ by rw [h.rho i j hij],
-      sum_ne_congr fun i j hij ↦ by rw [h.theta i j hij]]
+      Fintype.sum_lt_congr fun i j hij ↦ by rw [h.rho i j hij],
+      Fintype.sum_ne_congr fun i j hij ↦ by rw [h.theta i j hij]]
   have h2 : (∑ x, weight π x) * ∏ i, ∏ j with i < j, t.n i j = 1 := by
     rw [sum_mul, ← sum_dyadProb fun i j hij ↦ ht.sum_eq_one i j hij.ne]
     exact sum_congr rfl fun x _ ↦ (h1 x).symm
@@ -76,7 +76,7 @@ theorem normalizer_eq (π : Params g) :
     obtain ⟨h1, h2⟩ := equation21 (isDyadLaw_tables π) (isPositive_tables π)
       (isRestricted_tables π) ⟨fun _ _ ↦ false, fun _ ↦ rfl⟩
     exact (mul_left_cancel₀ (Real.exp_pos _).ne' (h1.symm.trans h2)).symm
-  refine ⟨h, h.trans (prod_lt_congr fun i j hij ↦ ?_)⟩
+  refine ⟨h, h.trans (Fintype.prod_lt_congr fun i j hij ↦ ?_)⟩
   simp only [tables, ite_eq_right hij.ne, one_div]
 
 /-- **p. 36** (`holland1981:p1-dyads`): a random adjacency matrix has the distribution `p₁` if and

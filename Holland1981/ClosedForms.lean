@@ -144,7 +144,7 @@ private theorem card_ne (x : AdjMatrix g) (p : Bool → Bool → Prop) [∀ k l,
       ∑ i, ∑ j with i < j, ((if p (x.1 i j) (x.1 j i) then 1 else 0) +
         if p (x.1 j i) (x.1 i j) then 1 else 0) := by
   rw [card_filter, Fintype.sum_prod_type,
-    ← sum_ne_eq_sum_lt fun i j ↦ if p (x.1 i j) (x.1 j i) then 1 else 0]
+    ← Fintype.sum_ne_eq_sum_lt fun i j ↦ if p (x.1 i j) (x.1 j i) then 1 else 0]
   simp only [sum_filter, ite_and, ne_comm]
 
 private theorem sum_lt_const (g : ℕ) (c : ℝ) :
@@ -158,7 +158,7 @@ theorem mutuals_add_asymmetrics_add_nulls (x : AdjMatrix g) :
   rw [asymmetrics, nulls, card_lt x fun k l ↦ k ≠ l, card_lt x fun k l ↦ k = false ∧ l = false,
     mutuals, ← sum_lt_one]
   simp only [← sum_add_distrib]
-  refine sum_lt_congr fun i j _ ↦ ?_
+  refine Fintype.sum_lt_congr fun i j _ ↦ ?_
   cases h : x.1 i j <;> cases h' : x.1 j i <;> simp [entry, h, h']
 
 /-- **Eq. (65)** (`holland1981:eq:65`), p. 46: the 2-by-2 table of the frequencies of the pairs
@@ -176,23 +176,23 @@ theorem equation65 (x : AdjMatrix g) :
   have hE : 2 * mutuals x + asymmetrics x = edges x := by
     rw [asymmetrics, card_lt x fun k l ↦ k ≠ l, mutuals, edges_eq_sum_lt]
     simp only [mul_sum, ← sum_add_distrib]
-    refine sum_lt_congr fun i j _ ↦ ?_
+    refine Fintype.sum_lt_congr fun i j _ ↦ ?_
     cases h : x.1 i j <;> cases h' : x.1 j i <;> simp [entry, h, h']
   refine ⟨?_, ?_, ?_, ?_, hE, by omega⟩
   · rw [card_ne x fun k l ↦ k = true ∧ l = true, mutuals]
     simp only [mul_sum]
-    refine sum_lt_congr fun i j _ ↦ ?_
+    refine Fintype.sum_lt_congr fun i j _ ↦ ?_
     cases h : x.1 i j <;> cases h' : x.1 j i <;> simp [entry, h, h']
   · rw [card_ne x fun k l ↦ k = true ∧ l = false, asymmetrics, card_lt x fun k l ↦ k ≠ l]
-    refine sum_lt_congr fun i j _ ↦ ?_
+    refine Fintype.sum_lt_congr fun i j _ ↦ ?_
     cases h : x.1 i j <;> cases h' : x.1 j i <;> simp
   · rw [card_ne x fun k l ↦ k = false ∧ l = true, asymmetrics, card_lt x fun k l ↦ k ≠ l]
-    refine sum_lt_congr fun i j _ ↦ ?_
+    refine Fintype.sum_lt_congr fun i j _ ↦ ?_
     cases h : x.1 i j <;> cases h' : x.1 j i <;> simp
   · rw [card_ne x fun k l ↦ k = false ∧ l = false, nulls,
       card_lt x fun k l ↦ k = false ∧ l = false]
     simp only [mul_sum]
-    refine sum_lt_congr fun i j _ ↦ ?_
+    refine Fintype.sum_lt_congr fun i j _ ↦ ?_
     cases h : x.1 i j <;> cases h' : x.1 j i <;> simp
 
 /-- The likelihood equations of the submodel with `α_i = β_j = 0`, in terms of `e^ρ` and `e^θ`. -/
@@ -212,7 +212,7 @@ private theorem isMLE_flat_iff (x : AdjMatrix g) (ρ θ : ℝ) :
   have hm : expect π (fun y ↦ (mutuals y : ℝ)) = g.choose 2 * (Real.exp ρ * Real.exp θ ^ 2 /
       (1 + 2 * Real.exp θ + Real.exp ρ * Real.exp θ ^ 2)) := by
     rw [expect_mutuals, ← sum_lt_const]
-    refine sum_lt_congr fun i j hij ↦ ?_
+    refine Fintype.sum_lt_congr fun i j hij ↦ ?_
     simp only [tables, ite_eq_right hij.ne, hk]
     simp only [hπ, Pi.zero_apply, add_zero, hexp]
   have ho : ∑ i, expect π (fun y ↦ (outDegree y i : ℝ)) = 2 * g.choose 2 *
@@ -224,8 +224,8 @@ private theorem isMLE_flat_iff (x : AdjMatrix g) (ρ θ : ℝ) :
         rintro rfl
         exact hj (sum_m_add_a_diag π j)).symm
     simp only [expect_outDegree, h]
-    rw [sum_ne_eq_sum_lt, mul_comm (2 : ℝ), mul_assoc, ← sum_lt_const]
-    refine sum_lt_congr fun i j hij ↦ ?_
+    rw [Fintype.sum_ne_eq_sum_lt, mul_comm (2 : ℝ), mul_assoc, ← sum_lt_const]
+    refine Fintype.sum_lt_congr fun i j hij ↦ ?_
     simp only [tables, ite_eq_right hij.ne, ite_eq_right hij.ne', hk]
     simp only [hπ, Pi.zero_apply, add_zero, hexp]
     ring

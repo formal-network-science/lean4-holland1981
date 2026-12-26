@@ -14,7 +14,7 @@ Mathematical Statistics 43 (1972), 1470-1480, <https://doi.org/10.1214/aoms/1177
   solution, for example when a node receives no ties, and some of the denominators of the algorithm
   bound the current values of the constraints instead of being equal to them. The paper's convergence
   theorems therefore rest on the general form in
-  [`GeneralizedIterativeScaling.lean`](../../Basic/Analysis/GeneralizedIterativeScaling.lean), whose
+  `NetworkScience/ForMathlib/Analysis/GeneralizedIterativeScaling.lean` of lean4-netsci, whose
   solution is only nonnegative and whose denominators may be larger than the current values.
 - **Argument**: the divergence `∑ i, u_i log (u_i / q_i)` of a solution `u` from the iterates `q`
   decreases at each step, by an amount that forces the values of the constraints at the iterates to

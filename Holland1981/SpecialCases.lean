@@ -82,7 +82,7 @@ private theorem hasTies_iff_p1 [IsProbabilityMeasure P] (hX : Measurable X) {p :
       if x.1 e.1.1 e.1.2 = true then p e.1.1 e.1.2 else 1 - p e.1.1 e.1.2 := fun x ↦ by
     rw [p1_of_rho_zero, ← prod_ne_eq_prod_subtype fun i j ↦
       if x.1 i j = true then p i j else 1 - p i j]
-    exact prod_ne_congr fun i j hij ↦ by rw [hs i j hij]
+    exact Fintype.prod_ne_congr fun i j hij ↦ by rw [hs i j hij]
   have hindep := iIndepFun_iff_measureReal_eq_prod (P := P)
     fun e : {e : Fin g × Fin g // e.1 ≠ e.2} ↦ measurable_entry hX e.1.1 e.1.2
   constructor
@@ -516,7 +516,7 @@ theorem expect_edges_strictMono (hg : 2 ≤ g) :
       have h1 : ∀ x : AdjMatrix g, (edges x : ℝ) = ∑ i, ∑ j with j ≠ i, (entry x i j : ℝ) :=
         fun x ↦ by simpa [edges] using sum_mul_entry_eq (fun _ _ ↦ 1) x
       simp only [h1, expect_sum, expect_entry]
-      rw [sum_ne_eq_sum_lt, ← sum_lt_eq_sum_subtype fun i j ↦
+      rw [Fintype.sum_ne_eq_sum_lt, ← Fintype.sum_lt_eq_sum_subtype fun i j ↦
         (tables ⟨ρ, θ, α, β⟩).m i j + (tables ⟨ρ, θ, α, β⟩).a i j +
           ((tables ⟨ρ, θ, α, β⟩).m j i + (tables ⟨ρ, θ, α, β⟩).a j i)]
     simp only [h]

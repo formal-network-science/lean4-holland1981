@@ -214,7 +214,7 @@ theorem dyadProb_eq_prod_ties {x : AdjMatrix g} {t : Tables g} (h : IsFit (H₁ 
         (((hp i j).mul (hq j i)).congr fun k ↦ (h1 k i j).2.1.symm),
       tendsto_nhds_unique (hlim i j).2.2
         (((hq i j).mul (hq j i)).congr fun k ↦ (h1 k i j).2.2.symm)⟩) x]
-  exact prod_ne_congr fun i j hij ↦ by rw [tiesOf_q h.isDyadLaw hij]
+  exact Fintype.prod_ne_congr fun i j hij ↦ by rw [tiesOf_q h.isDyadLaw hij]
 
 /-- **p. 41** (`holland1981:scaling:ties:start`): the initial values `p_ij = q_ij = .50` are those
 of the parameters zero. -/

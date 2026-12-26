@@ -151,7 +151,7 @@ private lemma relEntropy_le_sum (π π₀ : Params 18) {i j : Fin 18} (hij : i �
     relEntropy 0 π π₀ i j ≤ ∑ i, ∑ j with i < j, relEntropy 0 π π₀ i j := by
   have h (i j : Fin 18) (hij : i < j) :
       relEntropy 0 π π₀ i j ≤ ∑ i, ∑ j with i < j, relEntropy 0 π π₀ i j := by
-    rw [sum_lt_eq_sum_subtype]
+    rw [Fintype.sum_lt_eq_sum_subtype]
     exact single_le_sum (f := fun e : {e : Fin 18 × Fin 18 // e.1 < e.2} ↦
       relEntropy 0 π π₀ e.1.1 e.1.2) (fun e _ ↦ relEntropy_nonneg 0 π π₀ e.2.ne)
       (mem_univ ⟨(i, j), hij⟩)
@@ -523,7 +523,7 @@ theorem lik_params : lik (params a b R) = dataWeight a b R / weightTotal a b R :
   rw [lik, dyadProb_eq_prod, dataWeight, weightTotal]
   push_cast
   simp only [← prod_div_distrib]
-  refine prod_lt_congr fun i j hij ↦ ?_
+  refine Fintype.prod_lt_congr fun i j hij ↦ ?_
   obtain ⟨h1, h2, h3⟩ := limitTables_params h hR hij.ne
   obtain ⟨-, h4, -⟩ := limitTables_params h hR hij.ne'
   have h5 : totalWeight a b R j i = totalWeight a b R i j := by

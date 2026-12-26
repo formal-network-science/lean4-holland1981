@@ -1,6 +1,6 @@
 module
 
-public import Holland1981.Basic.Analysis.GeneralizedIterativeScaling
+public import NetworkScience.ForMathlib.Analysis.GeneralizedIterativeScaling
 import Holland1981.Basic.LinearAlgebra.RowSpace
 
 /-! # Darroch and Ratcliff (1972): generalized iterative scaling

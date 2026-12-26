@@ -101,18 +101,18 @@ theorem sum_ne_mul_sum_ne_lt {β : Fin g → ℝ} (hβ : ∃ i j, β i ≠ β j)
     sum_pos' (fun i _ ↦ sum_nonneg fun j _ ↦ zero_le_one) ⟨k, mem_univ k,
       sum_pos' (fun j _ ↦ zero_le_one) ⟨l, by simpa using hkl, one_pos⟩⟩
   have hN : (g * (g - 1) : ℝ) = 2 * ∑ i : Fin g, ∑ j with i < j, (1 : ℝ) := by
-    rw [← sum_ne_one_eq, sum_ne_eq_sum_lt]
+    rw [← sum_ne_one_eq, Fintype.sum_ne_eq_sum_lt]
     simp only [mul_sum]
     norm_num
   have h2 : 2 * ∑ i, ∑ j with j ≠ i, F (β i) (β j) * F' (β i) (β j) =
       ∑ i, ∑ j with i < j, S (i, j) * S' (i, j) + ∑ i, ∑ j with i < j, D i j := by
-    rw [sum_ne_eq_sum_lt]
+    rw [Fintype.sum_ne_eq_sum_lt]
     simp only [mul_sum, ← sum_add_distrib]
-    refine sum_lt_congr fun i j _ ↦ ?_
+    refine Fintype.sum_lt_congr fun i j _ ↦ ?_
     simp only [S, S', D]
     ring
   calc _ = (∑ i, ∑ j with i < j, S (i, j)) * ∑ i, ∑ j with i < j, S' (i, j) := by
-        rw [sum_ne_eq_sum_lt, sum_ne_eq_sum_lt]
+        rw [Fintype.sum_ne_eq_sum_lt, Fintype.sum_ne_eq_sum_lt]
     _ ≤ (∑ i : Fin g, ∑ j with i < j, (1 : ℝ)) * ∑ i, ∑ j with i < j, S (i, j) * S' (i, j) := hfkg
     _ < (∑ i : Fin g, ∑ j with i < j, (1 : ℝ)) *
         (∑ i, ∑ j with i < j, S (i, j) * S' (i, j) + ∑ i, ∑ j with i < j, D i j) :=

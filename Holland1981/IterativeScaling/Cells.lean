@@ -207,7 +207,7 @@ theorem sum_lt_eq_half {f : Fin g → Fin g → ℝ} (hf : ∀ i j, f i j = f j 
     refine sum_congr rfl fun i _ ↦ (sum_filter_of_ne ?_).symm
     rintro j - hj rfl
     exact hj (h0 j)
-  rw [h1, sum_ne_eq_sum_lt]
+  rw [h1, Fintype.sum_ne_eq_sum_lt]
   simp only [fun i j ↦ hf j i, ← two_mul, ← mul_sum]
   ring
 

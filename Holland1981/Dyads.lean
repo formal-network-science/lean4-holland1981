@@ -2,6 +2,7 @@ module
 
 public import Holland1981.Basic.Analysis.Sigmoid
 public import Holland1981.Defs
+public import NetworkScience.ForMathlib.Algebra.BigOperators.DyadSum
 public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Fintype.BigOperators
@@ -18,49 +19,9 @@ namespace Holland1981
 
 open Finset
 
-variable {g : ℕ} {α M R : Type*}
+variable {g : ℕ}
 
-/-! ### Products over pairs of nodes -/
-
-/-- The product over the ordered pairs of distinct nodes is the product over the pairs `i < j` of
-the two factors of the pair. -/
-@[to_additive /-- The sum over the ordered pairs of distinct nodes is the sum over the pairs `i < j`
-of the two terms of the pair. -/]
-theorem prod_ne_eq_prod_lt [CommMonoid M] (f : Fin g → Fin g → M) :
-    ∏ i, ∏ j with j ≠ i, f i j = ∏ i, ∏ j with i < j, f i j * f j i := by
-  have h1 : ∀ i, ∏ j with j ≠ i, f i j = (∏ j with i < j, f i j) * ∏ j with j < i, f i j := by
-    intro i
-    rw [← prod_union (disjoint_filter.2 fun j _ h h' ↦ lt_asymm h h')]
-    refine prod_congr ?_ fun _ _ ↦ rfl
-    ext j
-    simp only [mem_filter_univ, mem_union]
-    exact ne_comm.trans lt_or_lt_iff_ne.symm
-  simp only [h1, prod_mul_distrib]
-  congr 1
-  exact prod_comm' (by simp)
-
-/-- The product over the pairs `i < j`, as a product over a type of pairs. -/
-@[to_additive /-- The sum over the pairs `i < j`, as a sum over a type of pairs. -/]
-theorem prod_lt_eq_prod_subtype [CommMonoid M] (f : Fin g → Fin g → M) :
-    ∏ i, ∏ j with i < j, f i j = ∏ e : {e : Fin g × Fin g // e.1 < e.2}, f e.1.1 e.1.2 := by
-  rw [← prod_subtype (univ.filter fun e : Fin g × Fin g ↦ e.1 < e.2) (by simp)
-    fun e : Fin g × Fin g ↦ f e.1 e.2, prod_filter, Fintype.prod_prod_type]
-  simp only [prod_filter]
-
-/-- Two products over the pairs `i < j` agree when their factors do. -/
-@[to_additive /-- Two sums over the pairs `i < j` agree when their terms do. -/]
-theorem prod_lt_congr [CommMonoid M] {f f' : Fin g → Fin g → M}
-    (h : ∀ i j, i < j → f i j = f' i j) :
-    ∏ i, ∏ j with i < j, f i j = ∏ i, ∏ j with i < j, f' i j :=
-  prod_congr rfl fun i _ ↦ prod_congr rfl fun j hj ↦ h i j (by simpa using hj)
-
-/-- Two products over the ordered pairs of distinct nodes agree when their factors do. -/
-@[to_additive /-- Two sums over the ordered pairs of distinct nodes agree when their terms do. -/]
-theorem prod_ne_congr [CommMonoid M] {f f' : Fin g → Fin g → M}
-    (h : ∀ i j, i ≠ j → f i j = f' i j) :
-    ∏ i, ∏ j with j ≠ i, f i j = ∏ i, ∏ j with j ≠ i, f' i j :=
-  prod_congr rfl fun i _ ↦ prod_congr rfl fun j hj ↦
-    h i j (by simpa using Ne.symm (by simpa using hj))
+/-! ### The numbers of pairs of nodes -/
 
 /-- There are `g (g - 1)` ordered pairs of distinct nodes. -/
 theorem sum_ne_one_eq (g : ℕ) : ∑ i : Fin g, ∑ j with j ≠ i, (1 : ℝ) = g * (g - 1) := by
@@ -70,13 +31,7 @@ theorem sum_ne_one_eq (g : ℕ) : ∑ i : Fin g, ∑ j with j ≠ i, (1 : ℝ) =
 
 /-- There are `(g choose 2)` pairs `i < j`. -/
 theorem sum_lt_one (g : ℕ) : ∑ i : Fin g, ∑ j with i < j, 1 = g.choose 2 := by
-  have h := sum_ne_eq_sum_lt fun _ _ : Fin g ↦ 1
-  have h1 : ∀ i : Fin g, ∑ j with j ≠ i, 1 = g - 1 := fun i ↦ by
-    rw [← card_eq_sum_ones, filter_ne', card_erase_of_mem (mem_univ i), card_univ, Fintype.card_fin]
-  simp only [h1, sum_const (b := g - 1), card_univ, Fintype.card_fin, smul_eq_mul,
-    sum_add_distrib] at h
-  rw [Nat.choose_two_right]
-  omega
+  simpa using Fintype.sum_card_filter_lt (Fin g)
 
 /-! ### The degrees and the number of edges -/
 
@@ -103,73 +58,10 @@ theorem sum_cast_outDegree (x : AdjMatrix g) : ∑ i, (outDegree x i : ℝ) = ed
 /-- `X_{++}` as a sum over the dyads. -/
 theorem edges_eq_sum_lt (x : AdjMatrix g) :
     edges x = ∑ i, ∑ j with i < j, (entry x i j + entry x j i) := by
-  rw [← sum_ne_eq_sum_lt, edges]
+  rw [← Fintype.sum_ne_eq_sum_lt, edges]
   refine sum_congr rfl fun i _ ↦ (sum_filter_of_ne fun j _ hj ↦ ?_).symm
   rintro rfl
   exact hj (entry_self x j)
-
-/-! ### Sums over arrays -/
-
-/-- The arrays with the diagonal `c` correspond to the families of dyads `(x_ij, x_ji)`, `i < j`. -/
-def dyadEquiv (g : ℕ) (c : α) :
-    {x : Fin g → Fin g → α // ∀ i, x i i = c} ≃
-      ({e : Fin g × Fin g // e.1 < e.2} → α × α) where
-  toFun x e := (x.1 e.1.1 e.1.2, x.1 e.1.2 e.1.1)
-  invFun d := ⟨fun i j ↦ if h : i < j then (d ⟨(i, j), h⟩).1
-    else if h : j < i then (d ⟨(j, i), h⟩).2 else c, fun i ↦ by simp⟩
-  left_inv x := by
-    ext i j
-    rcases lt_trichotomy i j with h | rfl | h
-    · simp [h]
-    · simp [x.2 i]
-    · simp [h, h.not_gt]
-  right_inv d := by
-    funext e
-    simp [e.2, e.2.not_gt]
-
-section Sums
-
-variable [CommSemiring R] [Fintype α]
-
-/-- The sum over the arrays with diagonal `c` of a product over the dyads is the product over the
-dyads of the sums over the values of one dyad. -/
-theorem sum_prod_dyads (c : α) [Fintype {x : Fin g → Fin g → α // ∀ i, x i i = c}]
-    (f : Fin g → Fin g → α → α → R) :
-    ∑ y : {x : Fin g → Fin g → α // ∀ i, x i i = c},
-        ∏ i, ∏ j with i < j, f i j (y.1 i j) (y.1 j i) =
-      ∏ i, ∏ j with i < j, ∑ p : α × α, f i j p.1 p.2 := by
-  classical
-  rw [prod_lt_eq_prod_subtype, Fintype.prod_sum]
-  refine Fintype.sum_equiv (dyadEquiv g c) _ _ fun y ↦ ?_
-  rw [prod_lt_eq_prod_subtype]
-  rfl
-
-/-- If the dyads are independent, with the probability function `f i j` for the dyad `i < j`, a
-statistic of one dyad has the expected value that it has under the law of that dyad. -/
-theorem sum_prod_dyads_mul (c : α) [Fintype {x : Fin g → Fin g → α // ∀ i, x i i = c}]
-    {f : Fin g → Fin g → α → α → R} (hf : ∀ i j, i < j → ∑ p : α × α, f i j p.1 p.2 = 1)
-    {i j : Fin g} (hij : i < j) (φ : α → α → R) :
-    ∑ y : {x : Fin g → Fin g → α // ∀ i, x i i = c},
-        (∏ i, ∏ j with i < j, f i j (y.1 i j) (y.1 j i)) * φ (y.1 i j) (y.1 j i) =
-      ∑ p : α × α, f i j p.1 p.2 * φ p.1 p.2 := by
-  classical
-  have h1 : ∀ h : Fin g → Fin g → R, (∀ i' j', i' < j' → (i', j') ≠ (i, j) → h i' j' = 1) →
-      ∏ i, ∏ j with i < j, h i j = h i j := by
-    intro h hh
-    rw [prod_lt_eq_prod_subtype, Fintype.prod_eq_single ⟨(i, j), hij⟩]
-    exact fun e he ↦ hh _ _ e.2 fun h' ↦ he (Subtype.ext h')
-  let f' : Fin g → Fin g → α → α → R := fun i' j' a a' ↦
-    f i' j' a a' * if (i', j') = (i, j) then φ a a' else 1
-  have h2 := sum_prod_dyads c f'
-  rw [h1 _ fun i' j' hlt hne ↦ by simp only [f', ite_eq_right hne, mul_one, hf i' j' hlt]] at h2
-  simp only [f', ite_true] at h2
-  rw [← h2]
-  refine sum_congr rfl fun y _ ↦ ?_
-  simp only [prod_mul_distrib]
-  rw [h1 (fun i' j' ↦ if (i', j') = (i, j) then φ (y.1 i' j') (y.1 j' i') else 1)
-    fun i' j' _ hne ↦ ite_eq_right hne, ite_eq_left rfl]
-
-end Sums
 
 /-! ### The probabilities of one dyad -/
 
@@ -192,9 +84,9 @@ theorem Tables.sum_cell (t : Tables g) (i j : Fin g) (φ : Bool → Bool → ℝ
 /-- The product of Eq. (13), as a product over the dyads. -/
 theorem dyadProb_eq_prod (t : Tables g) (x : AdjMatrix g) :
     dyadProb t x = ∏ i, ∏ j with i < j, t.cell i j (x.1 i j) (x.1 j i) := by
-  rw [dyadProb, prod_ne_eq_prod_lt]
+  rw [dyadProb, Fintype.prod_ne_eq_prod_lt]
   simp only [← prod_mul_distrib]
-  refine prod_lt_congr fun i j _ ↦ ?_
+  refine Fintype.prod_lt_congr fun i j _ ↦ ?_
   simp only [entry, Tables.cell]
   cases x.1 i j <;> cases x.1 j i <;> simp
 
@@ -202,7 +94,7 @@ theorem dyadProb_eq_prod (t : Tables g) (x : AdjMatrix g) :
 theorem sum_dyadProb {t : Tables g}
     (ht : ∀ i j, i < j → t.m i j + t.a i j + t.a j i + t.n i j = 1) : ∑ x, dyadProb t x = 1 := by
   simp only [dyadProb_eq_prod]
-  rw [sum_prod_dyads]
+  rw [Fintype.sum_prod_dyads]
   refine prod_eq_one fun i _ ↦ prod_eq_one fun j hj ↦ ?_
   simpa [ht i j (by simpa using hj)] using t.sum_cell i j fun _ _ ↦ 1
 
@@ -214,7 +106,7 @@ theorem sum_dyadProb_mul {t : Tables g}
       t.m i j * φ true true + t.a i j * φ true false + t.a j i * φ false true +
         t.n i j * φ false false := by
   simp only [dyadProb_eq_prod]
-  rw [sum_prod_dyads_mul false (f := t.cell) _ hij φ, t.sum_cell]
+  rw [Fintype.sum_prod_dyads_mul false (f := t.cell) _ hij φ, t.sum_cell]
   intro i j hij
   simpa [ht i j hij] using t.sum_cell i j fun _ _ ↦ 1
 
@@ -235,8 +127,8 @@ theorem dyadProb_eq_prod_ne {t : Tables g} {p q : Fin g → Fin g → ℝ}
     (ht : ∀ i j, i ≠ j → t.m i j = p i j * p j i ∧ t.a i j = p i j * q j i ∧
       t.n i j = q i j * q j i) (x : AdjMatrix g) :
     dyadProb t x = ∏ i, ∏ j with j ≠ i, if x.1 i j then p i j else q i j := by
-  rw [dyadProb_eq_prod, prod_ne_eq_prod_lt]
-  refine prod_lt_congr fun i j hij ↦ ?_
+  rw [dyadProb_eq_prod, Fintype.prod_ne_eq_prod_lt]
+  refine Fintype.prod_lt_congr fun i j hij ↦ ?_
   obtain ⟨h1, h2, h3⟩ := ht i j hij.ne
   obtain ⟨-, h4, -⟩ := ht j i hij.ne'
   cases x.1 i j <;> cases x.1 j i <;> simp only [Tables.cell, h1, h2, h3, h4, ite_true,
@@ -363,9 +255,9 @@ theorem log_weight (π : Params g) (x : AdjMatrix g) :
 theorem weight_eq_prod (π : Params g) (x : AdjMatrix g) :
     weight π x = ∏ i, ∏ j with i < j, kappa π i j * (tables π).cell i j (x.1 i j) (x.1 j i) := by
   have h : 0 < weight π x := Real.exp_pos _
-  rw [← Real.exp_log h, log_weight, sum_ne_eq_sum_lt, ← sum_add_distrib]
+  rw [← Real.exp_log h, log_weight, Fintype.sum_ne_eq_sum_lt, ← sum_add_distrib]
   simp only [← sum_add_distrib, Real.exp_sum]
-  refine prod_lt_congr fun i j hij ↦ ?_
+  refine Fintype.prod_lt_congr fun i j hij ↦ ?_
   have hk := kappa_pos π i j
   simp only [entry, Tables.cell, tables, ite_eq_right hij.ne, ite_eq_right hij.ne',
     kappa_comm π j i]
